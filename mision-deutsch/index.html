@@ -236,14 +236,14 @@ const the=n=>ART[GEN[n]]+' '+n;
 const acc=(n,c)=>({f:`eine ${c}e ${n}`,m:`einen ${c}en ${n}`,n:`ein ${c}es ${n}`,p:`${c}e ${n}`})[GEN[n]];
 const isSent=(n,a)=>`${cap(the(n))} ${GEN[n]==='p'?'sind':'ist'} ${a}.`;
 const weh=(part,pl)=>{const P=BP[part];return pl?`Meine ${P.pl} tun weh.`:`${P.art==='die'?'Meine':'Mein'} ${part} tut weh.`;};
-const zeig=part=>`Zeig ${({der:'deinen',die:'deine',das:'dein'})[BP[part].art]} ${part}!`;
+const zeig=(part,pl)=>`Zeig deine ${pl?BP[part].pl:part}!`;
 const ACT={'Fußball spielen':'⚽',laufen:'🏃',springen:'🤸',essen:'🍎',trinken:'🥤',lesen:'📖',reden:'💬',malen:'🎨',singen:'🎤',tanzen:'💃',schwimmen:'🏊'};
 const OPP={sauber:'schmutzig',schmutzig:'sauber',neu:'alt',alt:'neu'};
 const CONF={neu:'sauber',sauber:'neu',alt:'kaputt',kaputt:'alt'};
 
 /* ---------- Escenarios ---------- */
 const THEMES=[
-{id:'kalt',name:'Ein kalter Tag',es:'Un día frío',emoji:'❄️',pal:'Tom',
+{id:'kalt',name:'Un día frío',emoji:'❄️',pal:'Tom',
  weh:[['Hals'],['Kopf'],['Ohr',1],['Nase']],
  kleid:[['Jacke','grün'],['Mütze','rot'],['Schal','blau'],['Handschuhe','braun']],
  ordA:[['Ich','ziehe','eine Jacke','an.'],['Tom','zieht','eine warme Mütze','an.']],
@@ -252,37 +252,37 @@ const THEMES=[
  act:['lesen','malen'],
  adj:[['Mütze:rot','alt'],['Jacke:grün','neu'],['Schuhe:braun','schmutzig'],['Handschuhe:blau','kaputt']],
  cap:'*heute trage ich eine grüne *jacke und eine rote *mütze.',
- hoer:{t:'Heute ist es kalt. Lena zieht eine rote Jacke und eine blaue Mütze an. Die Jacke ist neu. Die Mütze ist alt, aber sauber. Lena ist krank. Sie sagt: Mein Hals tut weh. Mama sagt: Gute Besserung, Lena!',
+ hoer:{t:'Heute ist es kalt. Lena zieht eine rote Jacke und eine blaue Mütze an. Die Jacke ist neu. Die Mütze ist alt, aber sauber. Lena ist krank. Lena sagt: Mein Hals tut weh. Mama sagt: Gute Besserung, Lena!',
   q:[{rf:'Lena zieht eine rote Jacke an.',r:1,pic:'Jacke:rot'},{mc:'Was ist neu?',o:[['die Jacke','Jacke:rot'],['die Mütze','Mütze:blau'],['die Schuhe','Schuhe:braun']]},{rf:'Die Mütze ist schmutzig.',r:0,pic:'Mütze:blau'},{mc:'Was tut weh?',o:[['der Hals'],['der Kopf'],['der Bauch']]}]},
  lese:{t:'Tom ist neun Jahre alt. Heute ist es kalt. Er zieht eine grüne Jacke und eine warme Mütze an. Die Mütze ist alt, aber sauber. Tom kann nicht gut laufen. Sein Fuß tut weh. Tom sagt: „Mein Fuß tut weh, aber mein Kopf ist gut.“',
   q:[{rf:'Tom ist zehn Jahre alt.',r:0},{rf:'Die Mütze ist schmutzig.',r:0},{rf:'Tom kann nicht gut laufen.',r:1},{rf:'Toms Kopf tut weh.',r:0},{mc:'Was zieht Tom an?',o:[['eine grüne Jacke und eine Mütze'],['eine rote Hose'],['ein weißes T-Shirt']]}]}},
-{id:'hof',name:'Auf dem Schulhof',es:'En el patio del colegio',emoji:'♻️',pal:'Lena',
+{id:'hof',name:'El patio del colegio',emoji:'♻️',pal:'Lena',
  weh:[['Rücken'],['Hand',1],['Arm'],['Bein',1]],
  kleid:[['Hose','blau'],['T-Shirt','gelb'],['Schuhe','schwarz'],['Handschuhe','grün']],
  ordA:[['Wir','ziehen','Handschuhe','an.'],['Ich','ziehe','ein T-Shirt','an.']],
- ordK:[['Wir','können','den Müll','sortieren.'],['Lena','kann','das Papier','sammeln.']],
- kann:[['Wir ___ den Müll sammeln.','können','kann','kannst'],['Lena ___ das Plastik sortieren.','kann','können','kannst'],['Ihr ___ auf dem Schulhof spielen.','könnt','kann','kannst']],
+ ordK:[['Wir','können','Müll','sortieren.'],['Lena','kann','Papier','sammeln.']],
+ kann:[['Wir ___ Müll sammeln.','können','kann','kannst'],['Lena ___ Plastik sortieren.','kann','können','kannst'],['Ihr ___ in der Pause spielen.','könnt','kann','kannst']],
  act:['Fußball spielen','reden'],
  adj:[['Flasche','schmutzig'],['Dose','alt'],['T-Shirt:gelb','sauber'],['Tüte','kaputt']],
  cap:'*der *schulhof ist sauber und der *mülleimer ist neu.',
- hoer:{t:'Heute sammeln Lena und Tom den Müll. Der Schulhof ist schmutzig. Lena sammelt das Papier. Tom sammelt das Plastik. Eine Flasche ist kaputt. Tom zieht Handschuhe an. Die Handschuhe sind grün. Jetzt ist der Schulhof sauber.',
-  q:[{mc:'Was sammelt Lena?',o:[['das Papier','Papier'],['das Plastik','Flasche'],['die Dose','Dose']]},{mc:'Wer sammelt das Plastik?',o:[['Tom'],['Lena'],['Mama']]},{rf:'Die Flasche ist neu.',r:0,pic:'Flasche'},{rf:'Die Handschuhe sind grün.',r:1,pic:'Handschuhe:grün'}]},
- lese:{t:'Lena und Tom sind auf dem Schulhof. Der Schulhof ist schmutzig. Lena sammelt drei Flaschen und eine Dose. Die Dose ist alt. Tom sortiert den Müll: Papier und Plastik. Der Mülleimer ist neu und blau. Jetzt ist der Schulhof sauber. Lena sagt: „Wir können jetzt spielen!“',
-  q:[{rf:'Lena sammelt drei Flaschen.',r:1},{rf:'Die Dose ist neu.',r:0},{rf:'Tom sortiert den Müll.',r:1},{rf:'Der Mülleimer ist alt.',r:0},{mc:'Was können Lena und Tom jetzt machen?',o:[['spielen'],['schwimmen'],['lesen']]}]}},
-{id:'arzt',name:'Beim Doktor',es:'Donde el doctor',emoji:'🩺',pal:'Paul',
+ hoer:{t:'Der Schulhof ist schmutzig. Lena und Tom sammeln Müll. Lena kann Papier sammeln. Tom kann Plastik sammeln. Die Flasche ist kaputt. Tom zieht Handschuhe an. Die Handschuhe sind grün. Lena sagt: Der Schulhof ist sauber!',
+  q:[{mc:'Was kann Lena sammeln?',o:[['das Papier','Papier'],['das Plastik','Flasche'],['die Dose','Dose']]},{rf:'Tom kann Plastik sammeln.',r:1},{rf:'Die Flasche ist neu.',r:0,pic:'Flasche'},{rf:'Die Handschuhe sind grün.',r:1,pic:'Handschuhe:grün'}]},
+ lese:{t:'Lena und Tom sammeln Müll. Der Schulhof ist schmutzig. Lena kann eine Flasche und eine Dose sammeln. Die Dose ist alt. Tom kann Papier und Plastik sortieren. Der Mülleimer ist neu und blau. Der Schulhof ist sauber. Lena sagt: „Wir können in der Pause spielen!“',
+  q:[{rf:'Lena kann eine Flasche sammeln.',r:1},{rf:'Die Dose ist neu.',r:0},{rf:'Tom kann Papier sortieren.',r:1},{rf:'Der Mülleimer ist alt.',r:0},{mc:'Was können Lena und Tom in der Pause?',o:[['spielen'],['schwimmen'],['lesen']]}]}},
+{id:'arzt',name:'Donde el doctor',emoji:'🩺',pal:'Mia',
  weh:[['Bauch'],['Kopf'],['Hals'],['Auge',1]],
  kleid:[['Pullover','blau'],['Hose','grau'],['Socken','weiß'],['Schuhe','rot']],
- ordA:[['Paul','zieht','einen Pullover','an.'],['Du','ziehst','Socken','an.']],
- ordK:[['Paul','kann','nicht','spielen.'],['Ich','kann','nicht gut','essen.']],
- kann:[['Ich ___ nicht essen.','kann','kannst','könnt'],['Paul ___ heute nicht tanzen.','kann','können','kannst'],['___ du trinken?','Kannst','Kann','Könnt']],
+ ordA:[['Tom','zieht','einen Pullover','an.'],['Du','ziehst','Socken','an.']],
+ ordK:[['Tom','kann','nicht','spielen.'],['Ich','kann','nicht gut','essen.']],
+ kann:[['Ich ___ nicht essen.','kann','kannst','könnt'],['Tom ___ heute nicht tanzen.','kann','können','kannst'],['___ du trinken?','Kannst','Kann','Könnt']],
  act:['trinken','lesen'],
  adj:[['Pullover:blau','sauber'],['Socken:weiß','schmutzig'],['Schuhe:rot','alt'],['T-Shirt:grün','kaputt']],
  cap:'*mein *bauch tut weh und meine *zähne tun weh.',
- hoer:{t:'Paul ist krank. Der Doktor sagt: Was ist los, Paul? Paul sagt: Mein Bauch tut weh und mein Kopf tut weh. Paul kann nicht spielen. Er kann nicht essen. Aber er kann trinken. Der Doktor sagt: Gute Besserung, Paul!',
-  q:[{rf:'Paul ist gesund.',r:0},{mc:'Was tut weh?',o:[['der Bauch und der Kopf'],['der Fuß und die Hand'],['die Zähne']]},{mc:'Was kann Paul?',o:[['trinken 🥤'],['essen 🍎'],['spielen ⚽']]},{rf:'Der Doktor sagt: Gute Besserung!',r:1}]},
- lese:{t:'Mia ist heute krank. Ihr Hals tut weh und ihre Ohren tun weh. Sie zieht einen warmen Pullover und Socken an. Der Pullover ist blau. Mia kann nicht singen, aber sie kann lesen. Papa sagt: „Gute Besserung, Mia!“',
+ hoer:{t:'Tom ist krank. Der Doktor sagt: Was ist los, Tom? Tom sagt: Mein Bauch tut weh und mein Kopf tut weh. Tom kann nicht spielen. Er kann nicht essen. Aber er kann trinken. Der Doktor sagt: Gute Besserung, Tom!',
+  q:[{rf:'Tom ist gesund.',r:0},{mc:'Was tut weh?',o:[['der Bauch und der Kopf'],['der Fuß und die Hand'],['die Zähne']]},{mc:'Was kann Tom?',o:[['trinken 🥤'],['essen 🍎'],['spielen ⚽']]},{rf:'Der Doktor sagt: Gute Besserung!',r:1}]},
+ lese:{t:'Mia ist heute krank. Mia sagt: „Mein Hals tut weh und meine Ohren tun weh.“ Sie zieht einen warmen Pullover und Socken an. Der Pullover ist blau. Mia kann nicht singen, aber sie kann lesen. Mama sagt: „Gute Besserung, Mia!“',
   q:[{rf:'Mia ist gesund.',r:0},{rf:'Mias Hals tut weh.',r:1},{rf:'Der Pullover ist rot.',r:0},{rf:'Mia kann lesen.',r:1},{mc:'Was kann Mia nicht?',o:[['singen'],['lesen'],['trinken']]}]}},
-{id:'park',name:'Im Park',es:'En el parque',emoji:'⚽',pal:'Mia',
+{id:'park',name:'El parque',emoji:'⚽',pal:'Tom',
  weh:[['Fuß'],['Knie'],['Bein',1],['Fuß',1]],
  kleid:[['T-Shirt','rot'],['Hose','schwarz'],['Schuhe','weiß'],['Socken','gelb']],
  ordA:[['Wir','ziehen','Schuhe','an.'],['Mia','zieht','ein T-Shirt','an.']],
@@ -291,11 +291,11 @@ const THEMES=[
  act:['Fußball spielen','springen'],
  adj:[['Schuhe:weiß','schmutzig'],['T-Shirt:rot','neu'],['Hose:schwarz','kaputt'],['Socken:gelb','sauber']],
  cap:'*in der *pause kann ich im *park *fußball spielen.',
- hoer:{t:'Mia und Ben sind im Park. Mia kann gut Fußball spielen. Ben kann Seil springen. Mia trägt ein rotes T-Shirt und eine schwarze Hose. Die Schuhe sind schmutzig. Ben sagt: Mein Fuß tut weh. Ich kann nicht laufen.',
-  q:[{mc:'Wer kann gut Fußball spielen?',o:[['Mia'],['Ben'],['Tom']]},{rf:'Mia trägt ein rotes T-Shirt.',r:1,pic:'T-Shirt:rot'},{rf:'Die Schuhe sind sauber.',r:0},{mc:'Was tut weh?',o:[['der Fuß'],['der Kopf'],['die Hand']]}]},
- lese:{t:'Ben ist acht Jahre alt. Er wohnt in Barranquilla. Im Park kann Ben gut laufen und springen. Er kann nicht schwimmen. Heute trägt Ben eine blaue Hose und gelbe Socken. Die Socken sind neu, aber die Schuhe sind alt.',
-  q:[{rf:'Ben ist neun Jahre alt.',r:0},{rf:'Ben kann gut laufen.',r:1},{rf:'Ben kann schwimmen.',r:0},{rf:'Die Socken sind neu.',r:1},{mc:'Was ist alt?',o:[['die Schuhe'],['die Socken'],['die Hose']]}]}},
-{id:'fest',name:'Das Schulfest',es:'La fiesta del colegio',emoji:'🎉',pal:'Anna',
+ hoer:{t:'Mia und Tom sind im Park. Mia kann gut Fußball spielen. Tom kann Seil springen. Mia zieht ein rotes T-Shirt und eine schwarze Hose an. Die Schuhe sind schmutzig. Tom sagt: Mein Fuß tut weh. Ich kann nicht laufen.',
+  q:[{mc:'Was kann Tom?',o:[['Seil springen'],['Fußball spielen'],['schwimmen']]},{rf:'Mia zieht ein rotes T-Shirt an.',r:1,pic:'T-Shirt:rot'},{rf:'Die Schuhe sind sauber.',r:0},{mc:'Was tut weh?',o:[['der Fuß'],['der Kopf'],['die Hand']]}]},
+ lese:{t:'Hallo, ich heiße Tom. Ich bin neun Jahre alt. Ich wohne in Barranquilla. Im Park kann ich gut laufen und springen. Ich kann nicht schwimmen. Heute trage ich eine blaue Hose und gelbe Socken. Die Socken sind neu, aber die Schuhe sind alt. Tschüs!',
+  q:[{rf:'Tom ist zehn Jahre alt.',r:0},{rf:'Tom kann gut laufen.',r:1},{rf:'Tom kann schwimmen.',r:0},{rf:'Die Socken sind neu.',r:1},{mc:'Was ist alt?',o:[['die Schuhe'],['die Socken'],['die Hose']]}]}},
+{id:'fest',name:'La fiesta',emoji:'🎉',pal:'Anna',
  weh:[['Fuß',1],['Hals'],['Kopf'],['Arm',1]],
  kleid:[['Kleid','rot'],['Rock','blau'],['Schuhe','schwarz'],['T-Shirt','weiß']],
  ordA:[['Anna','zieht','ein Kleid','an.'],['Ich','ziehe','einen Rock','an.']],
@@ -304,23 +304,23 @@ const THEMES=[
  act:['tanzen','singen'],
  adj:[['Kleid:rot','neu'],['Rock:blau','sauber'],['Schuhe:schwarz','alt'],['T-Shirt:weiß','schmutzig']],
  cap:'*anna zieht ein rotes *kleid und schwarze *schuhe an.',
- hoer:{t:'Heute ist das Schulfest. Anna zieht ein rotes Kleid an. Das Kleid ist neu. Tom zieht ein weißes T-Shirt und eine blaue Hose an. Anna kann gut singen. Tom kann gut tanzen. Aber jetzt sagt Tom: Meine Füße tun weh!',
-  q:[{mc:'Was zieht Anna an?',o:[['ein rotes Kleid','Kleid:rot'],['einen roten Rock','Rock:rot'],['ein blaues Kleid','Kleid:blau']]},{rf:'Das Kleid ist alt.',r:0},{mc:'Wer kann gut tanzen?',o:[['Tom'],['Anna'],['Mama']]},{rf:'Toms Füße tun weh.',r:1}]},
- lese:{t:'Heute ist das Schulfest. Sofia trägt einen gelben Rock und ein weißes T-Shirt. Der Rock ist neu. Sofia kann gut tanzen, aber sie kann nicht gut singen. In der Pause kann sie essen und trinken. Das T-Shirt ist jetzt schmutzig!',
-  q:[{rf:'Sofia trägt einen gelben Rock.',r:1},{rf:'Der Rock ist alt.',r:0},{rf:'Sofia kann gut singen.',r:0},{rf:'Das T-Shirt ist schmutzig.',r:1},{mc:'Was kann Sofia in der Pause?',o:[['essen und trinken'],['schwimmen'],['lesen und malen']]}]}},
-{id:'morgen',name:'Am Morgen',es:'Por la mañana en casa',emoji:'⏰',pal:'Lukas',
+ hoer:{t:'Heute zieht Anna ein rotes Kleid an. Das Kleid ist neu. Tom zieht ein weißes T-Shirt und eine blaue Hose an. Anna kann gut singen. Tom kann gut tanzen. Aber Tom sagt: Meine Füße tun weh!',
+  q:[{mc:'Was zieht Anna an?',o:[['ein rotes Kleid','Kleid:rot'],['einen roten Rock','Rock:rot'],['ein blaues Kleid','Kleid:blau']]},{rf:'Das Kleid ist alt.',r:0},{rf:'Tom kann gut tanzen.',r:1},{rf:'Toms Füße tun weh.',r:1}]},
+ lese:{t:'Hallo, ich heiße Sofia. Heute trage ich einen gelben Rock und ein weißes T-Shirt. Der Rock ist neu. Ich kann gut tanzen, aber ich kann nicht gut singen. In der Pause kann ich essen und trinken. Das T-Shirt ist schmutzig! Tschüs!',
+  q:[{rf:'Der Rock ist gelb.',r:1},{rf:'Der Rock ist alt.',r:0},{rf:'Sofia kann gut singen.',r:0},{rf:'Das T-Shirt ist schmutzig.',r:1},{mc:'Was kann Sofia in der Pause?',o:[['essen und trinken'],['schwimmen'],['lesen und malen']]}]}},
+{id:'morgen',name:'Por la mañana',emoji:'⏰',pal:'Lena',
  weh:[['Zahn'],['Bauch'],['Rücken'],['Hand']],
  kleid:[['Hose','braun'],['Pullover','grün'],['Socken','blau'],['Jacke','gelb']],
  ordA:[['Ich','ziehe','eine Hose','an.'],['Du','ziehst','eine Mütze','an.']],
  ordK:[['Ich','kann','gut','malen.'],['Heute','trage','ich','eine blaue Hose.']],
- kann:[['Du ___ die Schuhe anziehen.','kannst','kann','können'],['Ich ___ gut lesen.','kann','kannst','könnt'],['Mama und Papa ___ gut singen.','können','kann','kannst']],
+ kann:[['Du ___ die Schuhe anziehen.','kannst','kann','können'],['Ich ___ gut lesen.','kann','kannst','könnt'],['Mama und Tom ___ gut singen.','können','kann','kannst']],
  act:['essen','malen'],
  adj:[['Hose:braun','alt'],['Pullover:grün','neu'],['Socken:blau','kaputt'],['Jacke:gelb','sauber']],
  cap:'*ich ziehe eine braune *hose und blaue *socken an.',
- hoer:{t:'Ben ist zu Hause. Er zieht eine braune Hose und einen grünen Pullover an. Die Hose ist alt. Der Pullover ist neu. Die Socken sind kaputt! Ben ist gesund. In der Pause kann er Fußball spielen.',
-  q:[{mc:'Was ist neu?',o:[['der Pullover','Pullover:grün'],['die Hose','Hose:braun'],['die Socken','Socken:blau']]},{rf:'Die Hose ist braun.',r:1,pic:'Hose:braun'},{rf:'Die Socken sind neu.',r:0},{mc:'Was kann Ben in der Pause?',o:[['Fußball spielen ⚽'],['schwimmen 🏊'],['tanzen 💃']]}]},
- lese:{t:'Hallo, ich heiße Lukas. Ich bin neun Jahre alt und ich wohne in Berlin. Heute trage ich eine graue Hose, einen roten Pullover und schwarze Schuhe. Meine Jacke ist alt, aber sie ist nicht kaputt. In der Pause kann ich malen und lesen. Tschüs!',
-  q:[{rf:'Lukas wohnt in Berlin.',r:1},{rf:'Der Pullover ist grau.',r:0},{rf:'Die Jacke ist kaputt.',r:0},{rf:'Lukas kann in der Pause malen.',r:1},{mc:'Was ist schwarz?',o:[['die Schuhe'],['die Hose'],['die Jacke']]}]}}
+ hoer:{t:'Tom zieht eine braune Hose und einen grünen Pullover an. Die Hose ist alt. Der Pullover ist neu. Die Socken sind kaputt! Tom ist gesund. In der Pause kann er Fußball spielen.',
+  q:[{mc:'Was ist neu?',o:[['der Pullover','Pullover:grün'],['die Hose','Hose:braun'],['die Socken','Socken:blau']]},{rf:'Die Hose ist braun.',r:1,pic:'Hose:braun'},{rf:'Die Socken sind neu.',r:0},{mc:'Was kann Tom in der Pause?',o:[['Fußball spielen ⚽'],['schwimmen 🏊'],['tanzen 💃']]}]},
+ lese:{t:'Hallo, ich heiße Lena. Ich bin neun Jahre alt und ich wohne in Barranquilla. Heute trage ich eine graue Hose, einen roten Pullover und schwarze Schuhe. Meine Jacke ist alt, aber sie ist nicht kaputt. In der Pause kann ich malen und lesen. Tschüs!',
+  q:[{rf:'Lena ist neun Jahre alt.',r:1},{rf:'Der Pullover ist grau.',r:0},{rf:'Die Jacke ist kaputt.',r:0},{rf:'Lena kann in der Pause malen.',r:1},{mc:'Was ist schwarz?',o:[['die Schuhe'],['die Hose'],['die Jacke']]}]}}
 ];
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const app=$('#app');
@@ -481,10 +481,10 @@ const RETOS=[
   return [...ps.slice(0,5).map(p=>({t:'tap',part:p})),
    ...ps.slice(5,8).map(p=>({t:'mc',q:'¿Qué parte del cuerpo señala el punto?',fig:{only:p},opts:[{h:BP[p].art+' '+p},...pickN(ps.filter(x=>x!==p),2).map(x=>({h:BP[x].art+' '+x}))],why:`${BP[p].art} ${p} = ${ES[p]}`,sayAfter:BP[p].art+' '+p})),
    ...ps.slice(8,10).map(p=>({t:'mc',q:`¿Cuál es el artículo de ${p} (${ES[p]})?`,fixed:1,right:['der','die','das'].indexOf(BP[p].art),opts:['der','die','das'].map(a=>({h:a+' '+p})),why:`${BP[p].art} ${p} · plural: die ${BP[p].pl}`,sayAfter:BP[p].art+' '+p}))];},
- paper:th=>{const ps=pickN(BODY.map(b=>b[0]),8);
+ paper:th=>{const ps=pickN([['Nase'],['Hand'],['Auge',1],['Ohr',1],['Zahn',1],['Arm',1],['Hand',1],['Finger',1],['Bein',1],['Knie',1],['Fuß',1]],8);
   return {title:'Simon sagt',need:'Tu cuerpo, un adulto, una hoja y colores.',
   steps:['Ponte de pie frente a la pantalla. Un adulto toca el botón y lee la orden (o suena en alemán).','Si la orden empieza con <b>Simon sagt</b>, señala esa parte de tu cuerpo. Si no, ¡quédate como una estatua!','Después dibuja un cuerpo en la hoja y escribe 8 partes con su artículo.'],
-  deck:{label:'Siguiente orden',cards:ps.map((p,i)=>{const sim=i%3!==2;return {big:(sim?'Simon sagt: ':'')+zeig(p),say:(sim?'Simon sagt: ':'')+zeig(p),note:sim?`Señala: ${ES[p]}`:'Sin «Simon sagt»: no te muevas'};})},
+  deck:{label:'Siguiente orden',cards:ps.map((p,i)=>{const sim=i%3!==2;const o=(sim?'Simon sagt: ':'')+zeig(...p);return {big:o,say:o,note:sim?`Señala: ${ES[p[0]]}${p[1]?' (los dos o todos)':''}`:'Sin «Simon sagt»: no te muevas'};})},
   check:['Me equivoqué máximo 2 veces en Simon sagt.','Dibujé el cuerpo y escribí 8 partes en alemán.','Cada palabra tiene su artículo: der, die o das.']};}},
 {id:'weh',name:'Was tut weh?',es:'Dolor y salud',color:'#d8394a',
  rule:'Una cosa duele: <b>tut weh</b>. Varias cosas duelen: <b>tun weh</b>. Con der y das se usa <b>mein</b>. Con die y con plurales se usa <b>meine</b>.',
@@ -521,12 +521,7 @@ const RETOS=[
  rounds:th=>[...th.kann.map(a=>fill(a,'Elige la forma correcta de können.')),
   ...th.act.map(a=>({t:'mc',q:'¿Qué puede hacer?',pic:`<div class="scene">${ACT[a]}</div>`,opts:[a,...pickN(Object.keys(ACT).filter(x=>x!==a&&x!=='laufen'&&x!=='springen'),2)].map(x=>({h:`Ich kann ${x}.`})),sayAfter:`Ich kann ${a}.`})),
   ...th.ordK.map(tok=>({t:'order',q:'Ordena la frase. El verbo va en la posición 2.',tok})),
-  {t:'mc',q:'Responde con una frase correcta.',de:'Kannst du schwimmen?',opts:[{h:'Nein, ich kann nicht schwimmen.'},{h:'Nein, ich nicht kann schwimmen.'},{h:'Nein, ich schwimmen kann nicht.'}],why:'kann va en la posición 2, nicht después y el verbo al final.'}],
- paper:th=>{const as=[...th.act,...pickN(Object.keys(ACT).filter(a=>!th.act.includes(a)),3)];
-  return {title:'Mímica y entrevista',need:'Tu familia, cuaderno y lápiz.',
-  steps:['Juego de mímica: toca el botón, mira la actividad en secreto y actúala sin hablar. Tu familia adivina. Tú confirmas en alemán: «Ja, ich kann …!»','Entrevista a 2 personas de tu casa. Pregunta «Kannst du …?» con 3 actividades y anota si responden ja o nein.','Escribe 5 frases que empiecen con «In der Pause kann ich …».'],
-  deck:{label:'Siguiente actividad',cards:as.map(a=>({html:`<div class="scene">${ACT[a]}</div>`,big:`Ich kann ${a}.`,say:`Ich kann ${a}.`}))},
-  check:['Dije «Ich kann …» con 5 actividades.','Hice las preguntas con «Kannst du …?»','Escribí 5 frases con kann y el verbo al final.']};}},
+  {t:'mc',q:'Responde con una frase correcta.',de:'Kannst du schwimmen?',opts:[{h:'Nein, ich kann nicht schwimmen.'},{h:'Nein, ich nicht kann schwimmen.'},{h:'Nein, ich schwimmen kann nicht.'}],why:'kann va en la posición 2, nicht después y el verbo al final.'}],},
 {id:'muell',name:'Müll und Adjektive',es:'Basura, reciclaje y adjetivos',color:'#8a4fe0',
  rule:'sauber ↔ schmutzig · neu ↔ alt · kaputt. Después de <b>ist</b> o <b>sind</b> el adjetivo no cambia: <i>Die Jacke ist neu. Die Schuhe sind alt.</i>',
  rounds:th=>{const objs=pickN(['Flasche','Dose','Tüte','Papier','Mülleimer'],2),o=one(Object.keys(OPP)),pl=one(['Schuhe','Socken','Handschuhe']),ad=one(['alt','neu','sauber']);
@@ -534,7 +529,7 @@ const RETOS=[
    ...th.adj.map(([k,a])=>{const n=k.split(':')[0];return {t:'mc',q:'Mira el dibujo. ¿Cómo está?',pic:pic(k,a),blank:isSent(n,'___'),opts:[a,...pickN(['sauber','schmutzig','kaputt','neu','alt'].filter(x=>x!==a&&x!==CONF[a]),2)].map(x=>({h:x})),why:`${a} = ${ES[a]}`,sayAfter:isSent(n,a)};}),
    {t:'mc',q:`¿Cuál es el opuesto de ${o}?`,opts:[OPP[o],...pickN(['sauber','schmutzig','kaputt','neu','alt'].filter(x=>x!==o&&x!==OPP[o]),2)].map(x=>({h:x})),why:`${o} (${ES[o]}) ↔ ${OPP[o]} (${ES[OPP[o]]})`},
    fill([`Die ${pl} ___ ${ad}.`,'sind','ist'],'¿ist o sind?'),
-   {t:'mc',q:'¿Qué significa?',de:'Wir sammeln und sortieren den Müll.',opts:[{h:'Recogemos y separamos la basura.'},{h:'Botamos la basura en el patio.'},{h:'La basura está limpia.'}]}];},
+   {t:'mc',q:'¿Qué significa?',de:'Wir können Müll sammeln und sortieren.',opts:[{h:'Podemos recoger y separar la basura.'},{h:'Botamos la basura en el patio.'},{h:'La basura está limpia.'}]}];},
  paper:th=>({title:'Müll-Detektiv',need:'Cuaderno, lápiz y permiso para buscar por la casa. Dos cajas o bolsas para separar.',
   steps:['Busca en tu casa 5 objetos: uno nuevo, uno viejo, uno roto, uno limpio y uno sucio. Señala cada uno y di: «Das ist neu.» «Das ist alt.» «Das ist kaputt.»','Con un adulto, junta papel y plástico limpios para reciclar. Sepáralos en dos montones diciendo: «Das ist Papier.» «Das ist Plastik.»','Escribe 5 frases con los 5 adjetivos, como: «Die Flasche ist sauber.»'],
   deck:{label:'Siguiente pista',cards:th.adj.map(([k,a])=>({html:pic(k,a),big:isSent(k.split(':')[0],a),say:isSent(k.split(':')[0],a)}))},
@@ -542,17 +537,12 @@ const RETOS=[
 {id:'hoeren',name:'Hören und Lesen',es:'Escuchar y leer',color:'#f08a1c',
  rule:'No hace falta entender cada palabra. Busca las que ya conoces: partes del cuerpo, ropa, colores y adjetivos. Cuidado con <b>nicht</b> (no), <b>aber</b> (pero) y <b>auch</b> (también).',
  rounds:th=>{const A={plays:0,shown:0};
-  return [...th.hoer.q.map(x=>Object.assign(qFrom(x),{ctx:{kind:'hoer',t:th.hoer.t,A}})),...th.lese.q.map(x=>Object.assign(qFrom(x),{ctx:{kind:'lese',t:th.lese.t}}))];},
- paper:th=>{const cs=[[isSent(th.adj[0][0].split(':')[0],th.adj[0][1]),pic(...th.adj[0])],[weh(...th.weh[0]),figure({pain:th.weh[0][0],pl:th.weh[0][1]})],[`Ich ziehe ${acc(...th.kleid[0])} an.`,pic(th.kleid[0].join(':'))],[isSent(th.adj[2][0].split(':')[0],th.adj[2][1]),pic(...th.adj[2])],[`Ich kann ${th.act[0]}.`,`<div class="scene">${ACT[th.act[0]]}</div>`]];
-  return {title:'Escucho y dibujo',need:'Una hoja dividida en 5 cuadros y colores. No mires la pantalla mientras escuchas.',
-  steps:['Un adulto toca el botón y la frase suena en alemán (o la lee en voz alta). Puedes oírla dos veces.','Dibuja en un cuadro lo que entendiste.','Toca «Ver el dibujo» y compara. Luego jueguen al revés: el adulto dice una frase sobre tu dibujo y tú respondes «richtig» o «falsch».'],
-  deck:{label:'Siguiente frase',reveal:'Ver el dibujo',audio:1,cards:cs.map(([s,p])=>({say:s,adult:s,hidHtml:p+`<p>${s}</p>`}))},
-  check:['Entendí 4 frases o más.','Dibujé los colores y los adjetivos correctos.','Jugué a richtig o falsch con mis dibujos.']};}},
+  return [...th.hoer.q.map(x=>Object.assign(qFrom(x),{ctx:{kind:'hoer',t:th.hoer.t,A}})),...th.lese.q.map(x=>Object.assign(qFrom(x),{ctx:{kind:'lese',t:th.lese.t}}))];},},
 {id:'mail',name:'Die E-Mail',es:'Escribir un correo sobre mí',color:'#0aa3c2',
  rule:'El correo empieza con <b>Hallo</b> y termina con <b>Tschüs</b> o <b>Liebe Grüße</b>. Los sustantivos van con mayúscula. El verbo va en la posición 2: <i>Heute <b>trage</b> ich …</i>',
  rounds:th=>{const [n,c]=th.kleid[0],a=th.act[0];
   return [{t:'mc',q:'¿Cómo empieza el correo?',opts:[{h:`Hallo ${th.pal},`},{h:`Tschüs ${th.pal},`},{h:'Gute Besserung,'}]},
-   ...pickN([['Ich ___ neun Jahre alt.','bin','heiße','komme'],['Ich ___ in Barranquilla.','wohne','heiße','bin alt'],['Ich komme ___ Kolumbien.','aus','in','an'],['Ich ___ Sofia. Ich bin acht Jahre alt.','heiße','wohne','komme']],3).map(x=>fill(x,'Completa la frase del correo.')),
+   ...pickN([['Ich ___ neun Jahre alt.','bin','heiße','komme'],['Ich ___ in Barranquilla.','wohne','heiße','bin alt'],['Ich komme ___ Kolumbien.','aus','in','an'],['Ich ___ Sofia. Ich bin neun Jahre alt.','heiße','wohne','komme']],3).map(x=>fill(x,'Completa la frase del correo.')),
    {t:'mc',q:'¿Cuál frase está bien escrita?',opts:[`Heute trage ich ${acc(n,c)}.`,`Heute ich trage ${acc(n,c)}.`,`Heute trage ${acc(n,c)} ich.`].map(s=>({h:s})),why:'Si empiezas con Heute, el verbo va enseguida y luego ich.'},
    {t:'mc',q:'¿Cuál frase está bien escrita?',opts:[`In der Pause kann ich ${a}.`,`In der Pause ich kann ${a}.`,`In der Pause kann ${a} ich.`].map(s=>({h:s})),why:'In der Pause + kann + ich … y el otro verbo al final.'},
    {t:'pick',q:'Toca las palabras que deben empezar con mayúscula.',s:th.cap,why:'La primera palabra y todos los sustantivos van con mayúscula.'},
@@ -566,17 +556,17 @@ const RETOS=[
 const RUBRIC=[['Escribí Hallo al principio y un saludo (Tschüs o Liebe Grüße) al final.',15,'mail'],['Escribí mi nombre, mi edad, dónde vivo y de dónde vengo.',25,'mail'],['Escribí qué puedo hacer en la pausa, con kann.',15,'kann'],['Describí dos prendas o más con su color.',15,'kleid'],['Los sustantivos empiezan con mayúscula (die Hose, die Pause, Kolumbien).',15,'mail'],['El verbo está en la posición 2: Ich wohne in … · In der Pause kann ich …',15,'kann']];
 
 /* ---------- Mapa ---------- */
-const MAX=RETOS.length*6+3;
+const MAX=RETOS.reduce((a,s)=>a+(s.paper?6:3),0)+3;
 function total(){return Object.values(S.stars).reduce((a,b)=>a+b,0);}
 function home(){TH=null;
  h(`<header class="hero">${avatarHTML('happy')}<div style="flex:1 1 260px">${playerName()?`<p class="hello">Hallo, ${playerName()}!</p>`:''}<h1>Misión <mark>Deutsch</mark></h1>
- <p>Prepárate para el examen de alemán: escuchar, leer y escribir un correo. Cada reto tiene una misión en pantalla y otra en papel.</p></div>
+ <p>Prepárate para el examen de alemán: escuchar, leer y escribir un correo. Cada reto tiene una misión en pantalla y algunos tienen otra en papel.</p></div>
  <div class="score">${total()} / ${MAX} ★<small>${S.best?('Mejor Gran Reto: '+S.best+' / 100'):'estrellas ganadas'}</small></div></header>
  <section class="sheet themes"><h3>Elige un escenario</h3><p class="need">Cada escenario cambia las frases, los dibujos, la historia para escuchar y el texto para leer. Cuando termines uno, cambia y repite.</p>
- <div class="chips">${THEMES.map(t=>`<button class="chip th${S.theme===t.id?' sel':''}" data-t="${t.id}">${t.emoji} ${t.name}<small>${t.es}</small></button>`).join('')}<button class="chip th${THEMES.some(t=>t.id===S.theme)?'':' sel'}" data-t="azar">🎲 Sorpresa<small>Uno al azar</small></button></div></section>
+ <div class="chips">${THEMES.map(t=>`<button class="chip th${S.theme===t.id?' sel':''}" data-t="${t.id}">${t.emoji} ${t.name}</button>`).join('')}<button class="chip th${THEMES.some(t=>t.id===S.theme)?'':' sel'}" data-t="azar">🎲 Sorpresa</button></div></section>
  <div class="stations">${RETOS.map((s,i)=>`<section class="sheet st" style="--c:${s.color}"><div class="num">${i+1}</div><div><h2>${s.name}</h2><p>${s.es}</p>
  <div class="go"><button class="btn screen" data-s="${i}" data-m="screen">En pantalla<span class="s">${starStr(S.stars[s.id+'_s'])}</span></button>
- <button class="btn paper" data-s="${i}" data-m="paper">En papel<span class="s">${starStr(S.stars[s.id+'_p'])}</span></button></div></div></section>`).join('')}
+ ${s.paper?`<button class="btn paper" data-s="${i}" data-m="paper">En papel<span class="s">${starStr(S.stars[s.id+'_p'])}</span></button>`:''}</div></div></section>`).join('')}
  <section class="sheet st final"><div class="num">${RETOS.length+1}</div><div><h2>El Gran Reto</h2><p>Escribe en papel tu correo completo, de memoria y con reloj, como en el examen. Después un adulto lo revisa con la lista de control de la guía.</p>
  <div class="go"><button class="btn" id="final">Empezar el reto<span class="s">${starStr(S.stars.final)}</span></button></div></div></section></div>
  <footer class="foot">Desarrollado con ❤️ por el equipo de <a href="https://logru.co" target="_blank" rel="noopener">Logru.co</a></footer>`);
@@ -590,7 +580,7 @@ function shell(st,kind,prog,body,ctx){
  $('#back').onclick=home;
 }
 function feedback(good,why,cb,say){
- $('#fb').innerHTML=`<div class="fb ${good?'good':'bad'}">${good?one(['Richtig! ¡Muy bien!','Super!','Sehr gut!','Toll!']):'Casi. Mira la respuesta correcta en verde.'}${why?`<span>${why}</span>`:''}${say?`<span class="said">${say} ${spk(say)}</span>`:''}</div>`;
+ $('#fb').innerHTML=`<div class="fb ${good?'good':'bad'}">${good?'Richtig! ¡Muy bien!':'Casi. Mira la respuesta correcta en verde.'}${why?`<span>${why}</span>`:''}${say?`<span class="said">${say} ${spk(say)}</span>`:''}</div>`;
  $('#act').innerHTML='<button class="btn" id="next">Siguiente →</button>';
  $('#next').onclick=()=>cb(good);$('#next').focus();
 }
@@ -601,9 +591,9 @@ function runScreen(st){
  const next=()=>{if(i>=rounds.length)return done();const r=rounds[i];
   R[r.t](st,r,`${i+1} / ${rounds.length}`,g=>{if(g)ok++;i++;next();});};
  function done(){const p=ok/rounds.length,n=p>=.9?3:p>=.65?2:p>=.4?1:0;setStars(st.id+'_s',n);
-  shell(st,'screen','',`${avatarHTML(n?'happy':'think','big')}<p class="stars">${starStr(n)}</p><p class="q">Acertaste ${ok} de ${rounds.length} al primer intento.</p><p>${n===3?'Sehr gut! Ahora llévalo al papel.':'Puedes repetir la misión para ganar más estrellas.'} En el mapa puedes cambiar de escenario para practicar con otras frases.</p>`);
-  $('#act').innerHTML='<button class="btn paper" id="p">Ir a la misión en papel</button><button class="btn ghost" id="r">Repetir</button>';
-  $('#p').onclick=()=>runPaper(st,TH);$('#r').onclick=()=>runScreen(st);}
+  shell(st,'screen','',`${avatarHTML(n?'happy':'think','big')}<p class="stars">${starStr(n)}</p><p class="q">Acertaste ${ok} de ${rounds.length} al primer intento.</p><p>${n===3?(st.paper?'¡Excelente! Ahora llévalo al papel.':'¡Excelente! Dominas este reto.'):'Puedes repetir la misión para ganar más estrellas.'} En el mapa puedes cambiar de escenario para practicar con otras frases.</p>`);
+  $('#act').innerHTML=(st.paper?'<button class="btn paper" id="p">Ir a la misión en papel</button>':'<button class="btn" id="p">Volver al mapa</button>')+'<button class="btn ghost" id="r">Repetir</button>';
+  $('#p').onclick=()=>st.paper?runPaper(st,TH):home();$('#r').onclick=()=>runScreen(st);}
  next();
 }
 function ctxHTML(c){if(!c)return '';
@@ -628,7 +618,7 @@ const R={
    feedback(good,r.why||'',cb,r.sayAfter);});
  },
  tap(st,r,prog,cb){const P=BP[r.part],w=P.art+' '+r.part;
-  shell(st,'screen',prog,`<div class="rule">${st.rule}</div><p class="q">Toca el número correcto en la figura.</p><p class="de">Wo ist <b>${w}</b>? ${spk('Wo ist '+w+'?')}</p><div class="figbox">${figure({tap:1})}</div>`);
+  shell(st,'screen',prog,`<div class="rule">${st.rule}</div><p class="q">Toca en la figura el número de esta parte del cuerpo.</p><p class="de">${w} ${spk(w)}</p><div class="figbox">${figure({tap:1})}</div>`);
   const go=d=>{if(app.dataset.lock)return;app.dataset.lock=1;const good=d.dataset.part===r.part;
    $$('.dot').forEach(x=>{if(x.dataset.part===r.part)x.classList.add('right');});if(!good)d.classList.add('wrong');
    feedback(good,`${w} = ${ES[r.part]} · plural: die ${P.pl}`,g=>{delete app.dataset.lock;cb(g);},w);};
@@ -696,7 +686,7 @@ function runPaper(st,th){
  if(p.deck)deckInit(p.deck);
  $('#act').innerHTML='<button class="btn paper" id="sv">Guardar mis estrellas</button>';
  $('#sv').onclick=()=>{const n=$$('.check input:checked').length;setStars(st.id+'_p',n);
-  $('#fb').innerHTML=`<div class="fb good">Ganaste ${n} de 3 estrellas en papel. ${n<3?'Mejora tu hoja y vuelve a intentarlo cuando quieras.':'Super! ¡Misión completa!'}</div>`;
+  $('#fb').innerHTML=`<div class="fb good">Ganaste ${n} de 3 estrellas en papel. ${n<3?'Mejora tu hoja y vuelve a intentarlo cuando quieras.':'¡Misión completa!'}</div>`;
   $('#act').innerHTML='<button class="btn" id="m">Volver al mapa</button>';$('#m').onclick=home;};
 }
 
@@ -704,7 +694,7 @@ function runPaper(st,th){
 function runFinal(){
  const st={name:'El Gran Reto',color:'#1d1d28'};const vals={};let fives=0;TH=null;const th=pickTheme();
  shell(st,'paper','',`<p class="need" style="margin-top:8px">Hazlo como en el examen: en una hoja, en silencio, de memoria y sin ayuda.</p>
- <div class="block"><h3><em>1</em>Tu tarea</h3><div class="topic">Schreib eine E-Mail an ${th.pal}.</div><p class="need">Escríbele un correo a ${th.pal} en alemán, de 30 a 40 palabras, con esta información:</p>
+ <div class="block"><h3><em>1</em>Tu tarea</h3><div class="topic">Escríbele un correo a ${th.pal}.</div><p class="need">En alemán, de 30 a 40 palabras, con esta información:</p>
  <div class="chips info">${['Name','Alter','Wohnort','Herkunft','In der Pause','Kleidung'].map(x=>`<span class="chip">${x}</span>`).join('')}</div></div>
  <div class="block"><h3><em>2</em>Escribe con reloj</h3>
  <div class="timer"><span class="clock" id="ft">15:00</span><button class="btn" id="ftb">Iniciar reloj</button>
@@ -718,7 +708,7 @@ function runFinal(){
  <div id="res" style="margin-top:16px"></div></div>`);
  const tm=timerInit('ft',()=>+$('#mins').value);$('#mins').onchange=()=>tm.reset();
  $$('.ten').forEach(b=>b.onclick=()=>{const n=+b.dataset.n;fives=fives===n?n-1:n;$$('.ten').forEach(x=>x.classList.toggle('on',+x.dataset.n<=fives));const w=fives*5;
-  $('#wc').textContent=w<30?`Llevas unas ${w} palabras. Te faltan ${30-w} para llegar a 30.`:w<=40?`Sehr gut! Tienes unas ${w} palabras, justo lo que pide el examen.`:`Tienes unas ${w} palabras. Está bien, pero el examen pide de 30 a 40: revisa que no sobre nada.`;});
+  $('#wc').textContent=w<30?`Llevas unas ${w} palabras. Te faltan ${30-w} para llegar a 30.`:w<=40?`¡Muy bien! Tienes unas ${w} palabras, justo lo que pide el examen.`:`Tienes unas ${w} palabras. Está bien, pero el examen pide de 30 a 40: revisa que no sobre nada.`;});
  $$('.tri button').forEach(b=>b.onclick=()=>{const box=b.parentNode;[...box.children].forEach(x=>x.classList.toggle('on',x===b));vals[box.dataset.id]=+b.dataset.v;result();});
  function result(){const left=RUBRIC.length-Object.keys(vals).length;
   if(left){$('#res').innerHTML=`<p class="need">Faltan ${left} puntos por marcar.</p>`;return;}
