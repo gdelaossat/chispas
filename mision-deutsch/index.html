@@ -1,0 +1,737 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Misión Deutsch</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+/* Idea: un cuaderno cuadriculado de colegio. Hojas blancas con margen rojo, tinta azul, resaltador amarillo. */
+:root{
+  color-scheme: light;
+  --grid:#dfeaf7; --desk:#eef4fb; --sheet:#ffffff; --ink:#1b2a5c; --soft:#5a6790;
+  --margin:#ef5d6c; --hi:#ffe45c; --ok:#1e9e6a; --okbg:#dff6ea; --bad:#d8394a; --badbg:#fde4e6;
+  --screen:#2f6bff; --paper:#f08a1c;
+  --display:"Baloo 2","Trebuchet MS",sans-serif; --body:"Nunito","Segoe UI",sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:var(--body);color:var(--ink);font-size:18px;line-height:1.45;
+  background:var(--desk);
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+  background-size:24px 24px;min-height:100vh}
+#app{max-width:860px;margin:0 auto;padding:20px 16px 60px}
+h1,h2,h3{font-family:var(--display);line-height:1.1;margin:0;text-wrap:balance}
+h1{font-size:clamp(2.2rem,7vw,3.4rem);font-weight:800}
+h1 mark{background:var(--hi);color:inherit;padding:0 .15em;border-radius:6px}
+h2{font-size:1.7rem}
+h3{font-size:1.25rem}
+p{margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.hero{display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between;margin-bottom:18px}
+.hero p{color:var(--soft);max-width:34em;margin-top:6px}
+.hero .hello{font-family:var(--display);font-size:1.3rem;color:var(--ink);margin:0}
+.avwrap{width:84px;height:84px;border-radius:50%;overflow:hidden;flex:none;display:block;border:3px solid var(--ink);background:#fff}
+.avwrap.big{width:110px;height:110px;margin:6px 0}
+.avwrap.emo{display:grid;place-items:center;font-size:44px;line-height:1}
+.av{width:100%;height:100%;display:block}
+.score{background:var(--ink);color:#fff;border-radius:16px;padding:10px 18px;font-family:var(--display);font-size:1.4rem;white-space:nowrap}
+.score small{display:block;font-family:var(--body);font-size:.8rem;opacity:.85}
+.plan{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin-bottom:22px}
+.plan div{background:var(--hi);border-radius:12px;padding:10px 14px;font-size:.95rem}
+.plan b{font-family:var(--display);font-size:1.1rem;display:block}
+.sheet{background:var(--sheet);border-radius:14px;border-left:6px solid var(--margin);
+  box-shadow:0 3px 0 #c9d6ea,0 10px 24px rgba(27,42,92,.08);padding:20px 20px 22px 22px}
+.stations{display:grid;gap:14px}
+.st{display:grid;grid-template-columns:56px 1fr;gap:14px;align-items:start}
+.num{width:56px;height:56px;border-radius:50%;background:var(--c);color:#fff;font-family:var(--display);font-size:1.8rem;display:grid;place-items:center}
+.st p{color:var(--soft);font-size:.98rem;margin:4px 0 12px}
+.go{display:flex;flex-wrap:wrap;gap:10px}
+.btn{border:0;border-radius:12px;padding:10px 16px;font-weight:800;background:var(--ink);color:#fff;box-shadow:0 3px 0 rgba(0,0,0,.25)}
+.btn:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(0,0,0,.25)}
+.btn.screen{background:var(--screen)} .btn.paper{background:var(--paper)}
+.btn.ghost{background:#fff;color:var(--ink);border:2px solid var(--ink);box-shadow:none}
+.btn .s{margin-left:8px;letter-spacing:2px}
+.btn:disabled{opacity:.45;cursor:default}
+.final{border-left-color:var(--ink);background:var(--ink);color:#fff}
+.final p{color:#d5dcf5}
+.final .num{background:var(--hi);color:var(--ink)}
+.final .btn{background:var(--hi);color:var(--ink)}
+.top{display:flex;gap:10px;align-items:center;margin-bottom:14px;flex-wrap:wrap}
+.pill{border-radius:99px;padding:4px 14px;font-weight:800;color:#fff;font-size:.9rem}
+.pill.screen{background:var(--screen)} .pill.paper{background:var(--paper)} .pill.theme{background:var(--hi);color:var(--ink)}
+.themes{margin-bottom:14px;border-left-color:var(--hi)}
+.chip.th{font-size:1rem}
+.prog{margin-left:auto;font-weight:800;color:var(--soft);font-variant-numeric:tabular-nums}
+.rule{background:var(--hi);border-radius:10px;padding:8px 12px;margin:10px 0 16px;font-size:.98rem}
+.q{font-weight:800;margin:6px 0 14px}
+.scene{font-size:4.5rem;text-align:center;line-height:1.1;margin:4px 0 10px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:8px}
+.chip{background:#fff;border:2px solid #b9c6e4;border-radius:10px;padding:8px 12px;font-size:1.2rem;font-weight:700}
+.chip.sel{background:var(--hi);border-color:var(--ink)}
+.chip.right{background:var(--okbg);border-color:var(--ok);color:#0d5e3d}
+.chip.wrong{background:var(--badbg);border-color:var(--bad);color:var(--bad);text-decoration:line-through}
+.word{font-size:1.25rem;font-weight:700}
+.slot{width:34px;height:40px;border:2px dashed #9fb0d8;border-radius:8px;background:#fff;font-size:1.5rem;font-weight:800;line-height:1;padding:0}
+.slot.on{border-style:solid;border-color:var(--ink);background:var(--hi)}
+.slot.right{border-style:solid;border-color:var(--ok);background:var(--okbg)}
+.slot.wrong{border-style:solid;border-color:var(--bad);background:var(--badbg)}
+.blank{font-size:1.35rem;font-weight:700;margin-bottom:14px}
+.blank u{text-decoration:none;border-bottom:3px solid var(--ink);padding:0 22px;margin:0 4px}
+.blank u.fill{padding:0 6px;color:var(--ok)}
+.lines{display:grid;gap:8px;margin-bottom:10px}
+.line{display:grid;grid-template-columns:38px 1fr;gap:10px;align-items:center;text-align:left;background:#fff;border:2px solid #b9c6e4;border-radius:10px;padding:10px 12px;font-weight:700}
+.line i{font-style:normal;width:34px;height:34px;border-radius:50%;border:2px dashed #9fb0d8;display:grid;place-items:center;font-family:var(--display)}
+.line.sel i{background:var(--hi);border:2px solid var(--ink)}
+.line.right{border-color:var(--ok);background:var(--okbg)}
+.fb{border-radius:10px;padding:10px 14px;margin:10px 0;font-weight:700}
+.fb.good{background:var(--okbg);color:#0d5e3d} .fb.bad{background:var(--badbg);color:#8f1f2c}
+.fb span{display:block;font-weight:500;color:var(--ink);margin-top:2px}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.stars{font-size:3rem;letter-spacing:6px;color:var(--paper);font-family:var(--display)}
+ol.steps{margin:8px 0 16px;padding-left:1.3em;display:grid;gap:8px}
+.need{color:var(--soft);font-size:.98rem;margin:6px 0}
+.check{display:grid;gap:8px;margin:10px 0}
+.check label{display:grid;grid-template-columns:28px 1fr;gap:10px;align-items:start;background:#f5f8fd;border-radius:10px;padding:10px 12px;cursor:pointer}
+.check input{width:24px;height:24px;margin:2px 0 0;accent-color:var(--ok)}
+.timer{display:flex;gap:12px;align-items:center;flex-wrap:wrap;background:#f5f8fd;border-radius:12px;padding:10px 14px;margin:10px 0}
+.clock{font-family:var(--display);font-size:2.2rem;font-variant-numeric:tabular-nums;min-width:3.2em}
+.flash{min-height:110px;display:grid;place-items:center;text-align:center;background:#f5f8fd;border-radius:12px;padding:16px;font-size:1.4rem;font-weight:800;margin:10px 0}
+.flash.hidden{color:var(--soft);font-weight:700;font-size:1.1rem}
+.bar{height:8px;background:#dbe4f5;border-radius:9px;overflow:hidden}
+.bar b{display:block;height:100%;background:var(--screen);width:100%}
+.block{margin-top:22px;padding-top:18px;border-top:2px dashed #c9d6ea}
+.block h3 em{font-style:normal;background:var(--ink);color:#fff;border-radius:50%;width:1.6em;height:1.6em;display:inline-grid;place-items:center;margin-right:8px;font-size:1rem}
+.topic{font-family:var(--display);font-size:1.6rem;background:var(--hi);border-radius:12px;padding:12px 16px;margin:10px 0;min-height:2.6em}
+.tens{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.ten{width:52px;height:52px;border-radius:50%;border:2px dashed #9fb0d8;background:#fff;font-family:var(--display);font-size:1.1rem}
+.ten.on{background:var(--ok);border:2px solid var(--ok);color:#fff}
+.rub h4{font-family:var(--display);margin:16px 0 6px;font-size:1.15rem;display:flex;justify-content:space-between}
+.crit{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid #e3eaf6}
+.crit small{color:var(--soft);font-weight:800}
+.tri{display:flex;gap:4px}
+.tri button{border:2px solid #b9c6e4;background:#fff;border-radius:8px;padding:6px 10px;font-weight:800;font-size:.9rem}
+.tri button.on[data-v="1"]{background:var(--ok);border-color:var(--ok);color:#fff}
+.tri button.on[data-v="0.5"]{background:var(--hi);border-color:var(--ink)}
+.tri button.on[data-v="0"]{background:var(--bad);border-color:var(--bad);color:#fff}
+.total{font-family:var(--display);font-size:2.6rem}
+.total small{font-size:1.1rem;color:var(--soft)}
+ul.todo{margin:8px 0 0;padding-left:1.2em}
+.foot{text-align:center;margin-top:30px;font-size:.85rem;color:var(--soft)}
+.foot a{color:var(--screen);font-weight:800}
+@media(max-width:520px){.crit{grid-template-columns:1fr}.st{grid-template-columns:44px 1fr}.num{width:44px;height:44px;font-size:1.4rem}}
+@media(prefers-reduced-motion:no-preference){.chip,.btn,.slot{transition:transform .08s}}
+:root{--ink:#1d1d28;--soft:#5b6072;--margin:#d8394a;--hi:#ffd43b;--grid:#e6e3d8;--desk:#f6f3ea}
+.chip.th{font-size:1rem;text-align:left}.chip.th small{display:block;font-weight:500;color:var(--soft);font-size:.8rem}
+.spk{border:2px solid var(--ink);background:var(--hi);border-radius:50%;width:38px;height:38px;font-size:1rem;vertical-align:middle;padding:0}
+.de{font-size:1.4rem;font-weight:800;margin:4px 0 14px}
+.opts{display:grid;gap:8px;margin-bottom:8px}.opts .opt{text-align:left;font-size:1.15rem}
+.opts.big{grid-template-columns:repeat(auto-fit,minmax(120px,1fr))}.opts.big .opt{text-align:center;display:grid;justify-items:center;gap:2px}
+.chip.wrong span{text-decoration:line-through}
+.pic{width:100%;max-width:120px;height:auto;display:block}
+.picbox{display:flex;justify-content:center;margin:0 0 10px}.picbox .pic{max-width:150px}
+.bw{display:grid;justify-items:center;border:2px solid var(--ink);border-radius:10px;padding:6px 18px;background:#fff}.bw b{font-size:1.2rem}
+.figbox{display:flex;justify-content:center;margin:0 0 8px}.fig{width:100%;max-width:340px;height:auto}.figbox.small .fig{max-width:230px}.figbox.small .pic{max-width:140px}
+.dot{cursor:pointer}.dot circle{fill:var(--hi);stroke:var(--ink);stroke-width:2.5}.dot text{font:800 15px var(--body);fill:var(--ink);pointer-events:none}
+.dot:focus-visible circle{stroke-width:5}.dot.right circle{fill:var(--ok)}.dot.right text{fill:#fff}.dot.wrong circle{fill:var(--bad)}.dot.wrong text{fill:#fff}
+.dot[role="img"]{cursor:default}
+@media(prefers-reduced-motion:no-preference){.pain{animation:pulse 1.1s ease-in-out infinite}@keyframes pulse{50%{opacity:.45}}}
+.built{min-height:58px;border:2px dashed #9fa3b5;border-radius:12px;padding:8px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px;background:#fafafa}
+.ph{color:var(--soft)}
+.ctx{margin-bottom:14px;border-left-color:var(--hi)}.read{font-size:1.2rem;line-height:1.6;margin-top:8px;max-width:38em}
+.said{font-weight:800!important}
+.deck{background:#f6f3ea;border-radius:12px;padding:14px;text-align:center;margin:10px 0;display:grid;gap:10px;justify-items:center}
+#deck{width:100%}.dbig{font-family:var(--display);font-size:1.6rem;margin:6px 0}.dprog{color:var(--soft);font-weight:800}
+#dhid .pic{margin:8px auto 0;max-width:140px}#dhid .fig{max-width:220px;margin:0 auto;display:block}
+.mailbox{border:2px solid var(--ink);border-radius:12px;padding:12px 16px;background:#fff;display:grid;gap:8px;font-size:1.1rem;line-height:1.7;margin:8px 0}
+.info .chip{font-size:1rem;background:var(--hi);border-color:var(--ink)}
+.ej{margin:8px 0}.ej summary{cursor:pointer;font-weight:800}
+.hero p{max-width:36em}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script>
+/* ---------- Dibujos ---------- */
+const COL={rot:'#e23b3b',blau:'#2f6bff',gelb:'#f7cf2b','grün':'#2faa5a',schwarz:'#33333d','weiß':'#ffffff',braun:'#8a5a33',grau:'#9aa3ad',orange:'#f08a1c',rosa:'#f59ac0'};
+const K='#1d1d28';
+const GAR={
+ Hose:c=>`<path d="M28 12H72L78 90H56L50 42L44 90H22Z" fill="${c}"/><path d="M28 22H72M50 22V42" fill="none"/>`,
+ Rock:c=>`<path d="M33 22H67L86 84H14Z" fill="${c}"/><rect x="31" y="13" width="38" height="10" rx="3" fill="${c}"/><path d="M40 30L34 78M60 30L66 78M50 30V80" fill="none" opacity=".45"/>`,
+ Kleid:c=>`<path d="M36 8L44 8Q50 18 56 8L64 8L72 22L64 28L64 40L86 90H14L36 40L36 28L28 22Z" fill="${c}"/><path d="M36 40H64" fill="none"/>`,
+ 'T-Shirt':c=>`<path d="M34 14Q50 27 66 14L92 28L82 48L70 42V88H30V42L18 48L8 28Z" fill="${c}"/>`,
+ Pullover:c=>`<path d="M34 12Q50 24 66 12L84 22L95 80L81 84L72 48V88H28V48L19 84L5 80L16 22Z" fill="${c}"/><path d="M28 80H72M8 72L22 76M92 72L78 76M36 14Q50 30 64 14" fill="none"/>`,
+ Jacke:c=>`<path d="M36 10L50 22L64 10L84 22L95 80L81 84L72 48V90H28V48L19 84L5 80L16 22Z" fill="${c}"/><path d="M50 22V90M36 10L42 30L50 22L58 30L64 10M34 62H44M56 62H66" fill="none"/><circle cx="54" cy="40" r="1.6" fill="${K}"/><circle cx="54" cy="54" r="1.6" fill="${K}"/><circle cx="54" cy="68" r="1.6" fill="${K}"/>`,
+ 'Mütze':c=>`<circle cx="50" cy="16" r="10" fill="#fff"/><path d="M18 66Q18 24 50 24Q82 24 82 66Z" fill="${c}"/><rect x="12" y="62" width="76" height="20" rx="9" fill="${c}"/><path d="M26 66V78M38 66V78M50 66V78M62 66V78M74 66V78" fill="none" opacity=".5"/>`,
+ Schal:c=>`<path d="M54 40L74 40L82 86L62 90Z" fill="${c}"/><path d="M64 88L63 97M70 87L71 96M77 86L79 94" fill="none"/><path d="M18 30Q50 6 82 30Q88 46 72 50Q50 38 28 50Q12 46 18 30Z" fill="${c}"/><path d="M58 58L77 55M60 72L80 68" fill="none" opacity=".5"/>`,
+ Handschuhe:c=>{const g=`<path d="M8 44Q8 12 24 12Q40 12 40 40Q46 32 52 38Q54 48 40 60V76H8Z" fill="${c}"/><rect x="5" y="72" width="38" height="16" rx="5" fill="${c}"/>`;return `<g transform="translate(2 6) scale(.82)">${g}</g><g transform="translate(98 6) scale(-.82 .82)">${g}</g>`;},
+ Schuhe:c=>{const g=`<path d="M6 62V34H30Q34 52 60 56Q76 58 76 70V76H6Z" fill="${c}"/><path d="M6 68H76" fill="none"/><path d="M34 44L42 40M40 50L48 46" fill="none"/>`;return `<g transform="translate(14 -8) scale(.78)">${g}</g><g transform="translate(4 28) scale(.9)">${g}</g>`;},
+ Socken:c=>{const g=`<path d="M22 6H48V50Q48 58 58 62L70 68Q80 76 72 86H44Q22 86 22 60Z" fill="${c}"/><path d="M22 18H48" fill="none"/>`;return `<g transform="translate(-4 4) scale(.8)">${g}</g><g transform="translate(32 20) scale(.8)">${g}</g>`;},
+ Flasche:()=>`<rect x="42" y="4" width="16" height="10" rx="2" fill="#2f6bff"/><path d="M43 14H57V26Q70 36 70 52V86Q70 93 63 93H37Q30 93 30 86V52Q30 36 43 26Z" fill="#bfe9f5"/><rect x="30" y="54" width="40" height="18" fill="#fff"/><path d="M36 40Q38 34 42 32" fill="none" stroke="#fff"/>`,
+ Dose:()=>`<path d="M28 20H72V82Q72 90 50 90Q28 90 28 82Z" fill="#cfd5dc"/><ellipse cx="50" cy="20" rx="22" ry="8" fill="#e9edf1"/><ellipse cx="50" cy="20" rx="6" ry="2.4" fill="${K}"/><path d="M28 40Q50 50 72 40V62Q50 72 28 62Z" fill="#e23b3b"/>`,
+ 'Tüte':()=>`<path d="M36 34Q36 10 50 10Q64 10 64 34" fill="none"/><path d="M22 32H78L84 90H16Z" fill="#f4c98a"/><path d="M22 32L34 44H66L78 32" fill="none" opacity=".5"/>`,
+ Papier:()=>`<path d="M24 8H62L78 24V92H24Z" fill="#fff"/><path d="M62 8V24H78" fill="#dfe6f2"/><path d="M34 38H68M34 50H68M34 62H68M34 74H56" fill="none" opacity=".45"/>`,
+ 'Mülleimer':()=>`<path d="M26 30H74L68 92H32Z" fill="#6f7c8a"/><rect x="20" y="20" width="60" height="11" rx="4" fill="#8794a3"/><rect x="42" y="12" width="16" height="9" rx="3" fill="#8794a3"/><path d="M40 40L42 82M50 40V82M60 40L58 82" fill="none"/>`
+};
+const sp=(x,y,r,f)=>`<path d="M${x} ${y-r}Q${x} ${y} ${x+r} ${y}Q${x} ${y} ${x} ${y+r}Q${x} ${y} ${x-r} ${y}Q${x} ${y} ${x} ${y-r}Z" fill="${f||'#fff'}" stroke="#0aa3c2" stroke-width="2"/>`;
+const STATE={
+ sauber:()=>sp(16,22,11)+sp(86,40,9)+sp(24,84,8)+`<circle cx="84" cy="14" r="6" fill="#d7f4fb" stroke="#0aa3c2" stroke-width="2"/><circle cx="92" cy="74" r="4" fill="#d7f4fb" stroke="#0aa3c2" stroke-width="2"/>`,
+ schmutzig:()=>`<g stroke="none" fill="#6b4423"><path d="M30 46q8-8 14 0q8 4 2 12q-6 8-14 2q-8-6-2-14z"/><path d="M58 60q6-5 10 1q4 6-2 9q-7 3-10-3q-2-4 2-7z"/><circle cx="50" cy="32" r="4.5"/><circle cx="38" cy="72" r="3.5"/><circle cx="66" cy="44" r="3"/></g><path d="M14 30q-5-6 0-11q5-6 0-12M86 34q-5-6 0-11q5-6 0-12" fill="none" stroke="#5c7a1f" stroke-width="3" stroke-linecap="round"/><g stroke="none" fill="${K}"><circle cx="24" cy="12" r="2.4"/><circle cx="78" cy="88" r="2.4"/></g>`,
+ kaputt:()=>`<path d="M40 6L54 30L42 44L60 62L46 78L56 96" fill="none" stroke="#fff" stroke-width="9" stroke-linejoin="miter"/><path d="M40 6L54 30L42 44L60 62L46 78L56 96" fill="none" stroke="${K}" stroke-width="3.5" stroke-linejoin="miter"/><path d="M8 50L18 46M10 60L20 60M90 34L80 38M92 46L82 46" fill="none" stroke="#d8394a" stroke-width="3.5" stroke-linecap="round"/>`,
+ neu:()=>`<path d="M78 4l4.5 7.5l8.5-2l-2 8.500l7.500 4.500l-7.500 4.500l2 8.500l-8.500-2l-4.500 7.500l-4.500-7.500l-8.500 2l2-8.500l-7.500-4.500l7.500-4.500l-2-8.500l8.500 2z" fill="#ffd21f" stroke="${K}" stroke-width="2.500"/><path d="M78 13.500l2.500 5.300l5.800.6l-4.300 3.900l1.200 5.700l-5.200-3l-5.200 3l1.200-5.700l-4.300-3.900l5.800-.6z" fill="#fff" stroke="none"/><path d="M10 78l12-6l-3 13z" fill="#ffd21f" stroke="${K}" stroke-width="2"/>`,
+ alt:()=>`<g stroke="${K}" stroke-width="2"><rect x="30" y="46" width="17" height="15" fill="#c98b4a" transform="rotate(-8 38 53)"/><rect x="54" y="62" width="14" height="13" fill="#7fa6d9" transform="rotate(10 61 68)"/></g><path d="M31 49l15 9M32 58l13-10M56 64l11 9M56 73l10-9" stroke="${K}" stroke-width="1.500" fill="none"/><path d="M0 0L30 0M0 0L0 30M0 0L24 24M12 0Q14 10 0 12M22 0Q24 20 0 22M30 0Q30 28 0 30" stroke="#8d97a8" stroke-width="1.600" fill="none"/><path d="M70 30l-6 6l7 3l-5 6" stroke="${K}" stroke-width="2" fill="none" stroke-dasharray="3 2.500"/>`
+};
+function pic(key,state,cls){const [n,c]=key.split(':');const f=GAR[n];
+ return `<svg viewBox="-2 -2 104 104" class="pic ${cls||''}" role="img" aria-label="dibujo"><g stroke="${K}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">${f(c?COL[c]:'#fff')}</g>${state?STATE[state]():''}</svg>`;}
+
+/* Figura con números */
+const BODY=[
+ ['Kopf','der','Köpfe',[214,14],[186,40]],['Auge','das','Augen',[46,48],[126,74],[170,74]],['Ohr','das','Ohren',[32,96],[92,86],[208,86]],
+ ['Nase','die','Nasen',[266,56],[154,92]],['Mund','der','Münder',[272,112],[168,116]],['Zahn','der','Zähne',[50,142],[142,109]],
+ ['Hals','der','Hälse',[262,156],[161,143]],['Arm','der','Arme',[34,174],[90,192],[210,192]],['Hand','die','Hände',[20,224],[54,236],[246,236]],
+ ['Finger','der','Finger',[292,224],[260,250]],['Bauch','der','Bäuche',[150,214],null],['Rücken','der','Rücken',[300,326],null],
+ ['Bein','das','Beine',[82,300],[124,304],[176,304]],['Knie','das','Knie',[222,340],[178,338],[122,338]],['Fuß','der','Füße',[64,402],[104,396],[196,396]]
+];
+const BP=Object.fromEntries(BODY.map(b=>[b[0],{art:b[1],pl:b[2],dot:b[3],t:b[4],t2:b[5]}]));
+function figure(opts){opts=opts||{};const sk='#f2c79c',sh='#2f6bff',st=`stroke="${K}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"`;
+ let s=`<svg viewBox="0 -8 340 436" class="fig" role="img" aria-label="figura de un niño"><g ${st}>
+ <path d="M130 290L126 384M170 290L174 384" stroke="${K}" stroke-width="29" fill="none"/><path d="M130 290L126 384M170 290L174 384" stroke="${sk}" stroke-width="23" fill="none"/>
+ <path d="M116 334q8 8 16 0M168 334q8 8 16 0" fill="none" stroke-width="2.500"/>
+ <ellipse cx="116" cy="396" rx="22" ry="11" fill="#e23b3b"/><ellipse cx="184" cy="396" rx="22" ry="11" fill="#e23b3b"/>
+ <path d="M114 164L62 234M186 164L238 234" stroke="${K}" stroke-width="27" fill="none"/><path d="M114 164L62 234M186 164L238 234" stroke="${sk}" stroke-width="21" fill="none"/>
+ <circle cx="58" cy="240" r="14" fill="${sk}"/><circle cx="242" cy="240" r="14" fill="${sk}"/>
+ <path d="M247 252l3 9M254 248l6 7M257 241l8 3M53 252l-3 9M46 248l-6 7M43 241l-8 3" fill="none" stroke-width="4.500"/>
+ <rect x="141" y="132" width="18" height="22" fill="${sk}"/>
+ <path d="M112 150H188Q194 150 194 158V250H106V158Q106 150 112 150Z" fill="${sh}"/><path d="M106 162L92 186L112 196M194 162L208 186L188 196" fill="${sh}"/>
+ <path d="M140 150Q150 162 160 150" fill="${sk}"/>
+ <rect x="106" y="248" width="88" height="44" rx="6" fill="#33333d"/><path d="M150 262V292" fill="none"/>
+ <circle cx="92" cy="86" r="12" fill="${sk}"/><circle cx="208" cy="86" r="12" fill="${sk}"/>
+ <circle cx="150" cy="80" r="58" fill="${sk}"/>
+ <path d="M94 70Q92 22 150 20Q208 22 206 70Q190 40 150 44Q112 40 94 70Z" fill="#5a3a22"/>
+ <circle cx="128" cy="76" r="8" fill="#fff"/><circle cx="172" cy="76" r="8" fill="#fff"/><circle cx="129" cy="77" r="3.500" fill="${K}"/><circle cx="173" cy="77" r="3.500" fill="${K}"/>
+ <path d="M150 84q-7 10 0 11" fill="none" stroke-width="2.500"/>
+ <path d="M128 106H172Q168 130 150 130Q132 130 128 106Z" fill="#a8243a"/><path d="M134 106H166V113H134Z" fill="#fff" stroke-width="2"/><path d="M142 106V113M150 106V113M158 106V113" stroke-width="1.500"/>
+ </g>
+ <g ${st} transform="translate(262 262) scale(.5)"><path d="M34 132L32 196M62 132L64 196" stroke="${K}" stroke-width="24" fill="none"/><path d="M34 132L32 196M62 132L64 196" stroke="${sk}" stroke-width="16" fill="none"/>
+ <path d="M22 66L2 116M74 66L94 116" stroke="${K}" stroke-width="22" fill="none"/><path d="M22 66L2 116M74 66L94 116" stroke="${sk}" stroke-width="14" fill="none"/>
+ <rect x="18" y="56" width="60" height="62" rx="8" fill="${sh}"/><rect x="18" y="112" width="60" height="28" rx="5" fill="#33333d"/><circle cx="48" cy="26" r="30" fill="#5a3a22"/><path d="M48 62V108" fill="none" stroke-width="2" opacity=".5"/></g>
+ <path d="M258 404q30 14 62 0" fill="none" stroke="#8d97a8" stroke-width="2" stroke-dasharray="4 4"/>`;
+ if(opts.pain){const P=BP[opts.pain],pts=opts.pain==='Bauch'?[[150,214]]:opts.pain==='Rücken'?[[286,308]]:opts.pain==='Kopf'?[[150,34]]:(opts.pl&&P.t2?[P.t,P.t2]:[P.t]);
+  s+=pts.map(([x,y])=>`<g class="pain"><circle cx="${x}" cy="${y}" r="20" fill="#e23b3b" fill-opacity=".28" stroke="#e23b3b" stroke-width="3"/><path d="M${x-9} ${y-30}l5 12l-12-3zM${x+12} ${y-30}l-1 13l-9-8zM${x+26} ${y-14}l-9 9l-3-12z" fill="#e23b3b"/></g>`).join('');}
+ else{const list=opts.only?BODY.filter(b=>b[0]===opts.only):BODY;
+  s+=list.map(b=>b[4]?`<path d="M${b[3][0]} ${b[3][1]}L${b[4][0]} ${b[4][1]}" stroke="${K}" stroke-width="1.800" fill="none"/><circle cx="${b[4][0]}" cy="${b[4][1]}" r="2.800" fill="${K}"/>`:'').join('');
+  s+=BODY.map((b,i)=>(opts.only&&b[0]!==opts.only)?'':`<g class="dot" data-part="${b[0]}" tabindex="${opts.tap?0:-1}" role="${opts.tap?'button':'img'}" aria-label="punto ${i+1}"><circle cx="${b[3][0]}" cy="${b[3][1]}" r="15"/><text x="${b[3][0]}" y="${b[3][1]+5.5}" text-anchor="middle">${opts.only?'?':i+1}</text></g>`).join('');}
+ return s+'</svg>';}
+/* ---------- Vocabulario de la guía ---------- */
+const GEN={Hose:'f',Rock:'m',Kleid:'n','T-Shirt':'n',Pullover:'m',Jacke:'f','Mütze':'f',Schal:'m',Handschuhe:'p',Schuhe:'p',Socken:'p',Flasche:'f',Dose:'f','Tüte':'f',Papier:'n','Mülleimer':'m'};
+const ES={Hose:'el pantalón',Rock:'la falda',Kleid:'el vestido','T-Shirt':'la camiseta',Pullover:'el suéter',Jacke:'la chaqueta','Mütze':'el gorro',Schal:'la bufanda',Handschuhe:'los guantes',Schuhe:'los zapatos',Socken:'las medias',Flasche:'la botella',Dose:'la lata','Tüte':'la bolsa',Papier:'el papel','Mülleimer':'el cubo de basura',
+ Kopf:'la cabeza',Auge:'el ojo',Ohr:'la oreja',Nase:'la nariz',Mund:'la boca',Zahn:'el diente',Hals:'el cuello',Arm:'el brazo',Hand:'la mano',Finger:'el dedo',Bauch:'la barriga','Rücken':'la espalda',Bein:'la pierna',Knie:'la rodilla','Fuß':'el pie',
+ sauber:'limpio',schmutzig:'sucio',kaputt:'roto',neu:'nuevo',alt:'viejo'};
+const ART={m:'der',f:'die',n:'das',p:'die'};
+const CLOTHES=['Hose','Rock','Kleid','T-Shirt','Pullover','Jacke','Mütze','Schal','Handschuhe','Schuhe','Socken'];
+const DCOL=['rot','blau','gelb','grün','schwarz','weiß','braun','grau'];
+const the=n=>ART[GEN[n]]+' '+n;
+const acc=(n,c)=>({f:`eine ${c}e ${n}`,m:`einen ${c}en ${n}`,n:`ein ${c}es ${n}`,p:`${c}e ${n}`})[GEN[n]];
+const isSent=(n,a)=>`${cap(the(n))} ${GEN[n]==='p'?'sind':'ist'} ${a}.`;
+const weh=(part,pl)=>{const P=BP[part];return pl?`Meine ${P.pl} tun weh.`:`${P.art==='die'?'Meine':'Mein'} ${part} tut weh.`;};
+const zeig=part=>`Zeig ${({der:'deinen',die:'deine',das:'dein'})[BP[part].art]} ${part}!`;
+const ACT={'Fußball spielen':'⚽',laufen:'🏃',springen:'🤸',essen:'🍎',trinken:'🥤',lesen:'📖',reden:'💬',malen:'🎨',singen:'🎤',tanzen:'💃',schwimmen:'🏊'};
+const OPP={sauber:'schmutzig',schmutzig:'sauber',neu:'alt',alt:'neu'};
+const CONF={neu:'sauber',sauber:'neu',alt:'kaputt',kaputt:'alt'};
+
+/* ---------- Escenarios ---------- */
+const THEMES=[
+{id:'kalt',name:'Ein kalter Tag',es:'Un día frío',emoji:'❄️',pal:'Tom',
+ weh:[['Hals'],['Kopf'],['Ohr',1],['Nase']],
+ kleid:[['Jacke','grün'],['Mütze','rot'],['Schal','blau'],['Handschuhe','braun']],
+ ordA:[['Ich','ziehe','eine Jacke','an.'],['Tom','zieht','eine warme Mütze','an.']],
+ ordK:[['Tom','kann','nicht gut','laufen.'],['Heute','trage','ich','einen Schal.']],
+ kann:[['Tom ___ nicht gut laufen.','kann','kannst','können'],['Wir ___ im Park laufen.','können','kann','könnt'],['___ du eine Mütze anziehen?','Kannst','Kann','Können']],
+ act:['lesen','malen'],
+ adj:[['Mütze:rot','alt'],['Jacke:grün','neu'],['Schuhe:braun','schmutzig'],['Handschuhe:blau','kaputt']],
+ cap:'*heute trage ich eine grüne *jacke und eine rote *mütze.',
+ hoer:{t:'Heute ist es kalt. Lena zieht eine rote Jacke und eine blaue Mütze an. Die Jacke ist neu. Die Mütze ist alt, aber sauber. Lena ist krank. Sie sagt: Mein Hals tut weh. Mama sagt: Gute Besserung, Lena!',
+  q:[{rf:'Lena zieht eine rote Jacke an.',r:1,pic:'Jacke:rot'},{mc:'Was ist neu?',o:[['die Jacke','Jacke:rot'],['die Mütze','Mütze:blau'],['die Schuhe','Schuhe:braun']]},{rf:'Die Mütze ist schmutzig.',r:0,pic:'Mütze:blau'},{mc:'Was tut weh?',o:[['der Hals'],['der Kopf'],['der Bauch']]}]},
+ lese:{t:'Tom ist neun Jahre alt. Heute ist es kalt. Er zieht eine grüne Jacke und eine warme Mütze an. Die Mütze ist alt, aber sauber. Tom kann nicht gut laufen. Sein Fuß tut weh. Tom sagt: „Mein Fuß tut weh, aber mein Kopf ist gut.“',
+  q:[{rf:'Tom ist zehn Jahre alt.',r:0},{rf:'Die Mütze ist schmutzig.',r:0},{rf:'Tom kann nicht gut laufen.',r:1},{rf:'Toms Kopf tut weh.',r:0},{mc:'Was zieht Tom an?',o:[['eine grüne Jacke und eine Mütze'],['eine rote Hose'],['ein weißes T-Shirt']]}]}},
+{id:'hof',name:'Auf dem Schulhof',es:'En el patio del colegio',emoji:'♻️',pal:'Lena',
+ weh:[['Rücken'],['Hand',1],['Arm'],['Bein',1]],
+ kleid:[['Hose','blau'],['T-Shirt','gelb'],['Schuhe','schwarz'],['Handschuhe','grün']],
+ ordA:[['Wir','ziehen','Handschuhe','an.'],['Ich','ziehe','ein T-Shirt','an.']],
+ ordK:[['Wir','können','den Müll','sortieren.'],['Lena','kann','das Papier','sammeln.']],
+ kann:[['Wir ___ den Müll sammeln.','können','kann','kannst'],['Lena ___ das Plastik sortieren.','kann','können','kannst'],['Ihr ___ auf dem Schulhof spielen.','könnt','kann','kannst']],
+ act:['Fußball spielen','reden'],
+ adj:[['Flasche','schmutzig'],['Dose','alt'],['T-Shirt:gelb','sauber'],['Tüte','kaputt']],
+ cap:'*der *schulhof ist sauber und der *mülleimer ist neu.',
+ hoer:{t:'Heute sammeln Lena und Tom den Müll. Der Schulhof ist schmutzig. Lena sammelt das Papier. Tom sammelt das Plastik. Eine Flasche ist kaputt. Tom zieht Handschuhe an. Die Handschuhe sind grün. Jetzt ist der Schulhof sauber.',
+  q:[{mc:'Was sammelt Lena?',o:[['das Papier','Papier'],['das Plastik','Flasche'],['die Dose','Dose']]},{mc:'Wer sammelt das Plastik?',o:[['Tom'],['Lena'],['Mama']]},{rf:'Die Flasche ist neu.',r:0,pic:'Flasche'},{rf:'Die Handschuhe sind grün.',r:1,pic:'Handschuhe:grün'}]},
+ lese:{t:'Lena und Tom sind auf dem Schulhof. Der Schulhof ist schmutzig. Lena sammelt drei Flaschen und eine Dose. Die Dose ist alt. Tom sortiert den Müll: Papier und Plastik. Der Mülleimer ist neu und blau. Jetzt ist der Schulhof sauber. Lena sagt: „Wir können jetzt spielen!“',
+  q:[{rf:'Lena sammelt drei Flaschen.',r:1},{rf:'Die Dose ist neu.',r:0},{rf:'Tom sortiert den Müll.',r:1},{rf:'Der Mülleimer ist alt.',r:0},{mc:'Was können Lena und Tom jetzt machen?',o:[['spielen'],['schwimmen'],['lesen']]}]}},
+{id:'arzt',name:'Beim Doktor',es:'Donde el doctor',emoji:'🩺',pal:'Paul',
+ weh:[['Bauch'],['Kopf'],['Hals'],['Auge',1]],
+ kleid:[['Pullover','blau'],['Hose','grau'],['Socken','weiß'],['Schuhe','rot']],
+ ordA:[['Paul','zieht','einen Pullover','an.'],['Du','ziehst','Socken','an.']],
+ ordK:[['Paul','kann','nicht','spielen.'],['Ich','kann','nicht gut','essen.']],
+ kann:[['Ich ___ nicht essen.','kann','kannst','könnt'],['Paul ___ heute nicht tanzen.','kann','können','kannst'],['___ du trinken?','Kannst','Kann','Könnt']],
+ act:['trinken','lesen'],
+ adj:[['Pullover:blau','sauber'],['Socken:weiß','schmutzig'],['Schuhe:rot','alt'],['T-Shirt:grün','kaputt']],
+ cap:'*mein *bauch tut weh und meine *zähne tun weh.',
+ hoer:{t:'Paul ist krank. Der Doktor sagt: Was ist los, Paul? Paul sagt: Mein Bauch tut weh und mein Kopf tut weh. Paul kann nicht spielen. Er kann nicht essen. Aber er kann trinken. Der Doktor sagt: Gute Besserung, Paul!',
+  q:[{rf:'Paul ist gesund.',r:0},{mc:'Was tut weh?',o:[['der Bauch und der Kopf'],['der Fuß und die Hand'],['die Zähne']]},{mc:'Was kann Paul?',o:[['trinken 🥤'],['essen 🍎'],['spielen ⚽']]},{rf:'Der Doktor sagt: Gute Besserung!',r:1}]},
+ lese:{t:'Mia ist heute krank. Ihr Hals tut weh und ihre Ohren tun weh. Sie zieht einen warmen Pullover und Socken an. Der Pullover ist blau. Mia kann nicht singen, aber sie kann lesen. Papa sagt: „Gute Besserung, Mia!“',
+  q:[{rf:'Mia ist gesund.',r:0},{rf:'Mias Hals tut weh.',r:1},{rf:'Der Pullover ist rot.',r:0},{rf:'Mia kann lesen.',r:1},{mc:'Was kann Mia nicht?',o:[['singen'],['lesen'],['trinken']]}]}},
+{id:'park',name:'Im Park',es:'En el parque',emoji:'⚽',pal:'Mia',
+ weh:[['Fuß'],['Knie'],['Bein',1],['Fuß',1]],
+ kleid:[['T-Shirt','rot'],['Hose','schwarz'],['Schuhe','weiß'],['Socken','gelb']],
+ ordA:[['Wir','ziehen','Schuhe','an.'],['Mia','zieht','ein T-Shirt','an.']],
+ ordK:[['Ich','kann','gut','Fußball spielen.'],['Wir','können','im Park','laufen.']],
+ kann:[['Ich ___ gut Fußball spielen.','kann','kannst','können'],['Wir ___ im Park laufen.','können','kann','könnt'],['___ du schwimmen?','Kannst','Kann','Können']],
+ act:['Fußball spielen','springen'],
+ adj:[['Schuhe:weiß','schmutzig'],['T-Shirt:rot','neu'],['Hose:schwarz','kaputt'],['Socken:gelb','sauber']],
+ cap:'*in der *pause kann ich im *park *fußball spielen.',
+ hoer:{t:'Mia und Ben sind im Park. Mia kann gut Fußball spielen. Ben kann Seil springen. Mia trägt ein rotes T-Shirt und eine schwarze Hose. Die Schuhe sind schmutzig. Ben sagt: Mein Fuß tut weh. Ich kann nicht laufen.',
+  q:[{mc:'Wer kann gut Fußball spielen?',o:[['Mia'],['Ben'],['Tom']]},{rf:'Mia trägt ein rotes T-Shirt.',r:1,pic:'T-Shirt:rot'},{rf:'Die Schuhe sind sauber.',r:0},{mc:'Was tut weh?',o:[['der Fuß'],['der Kopf'],['die Hand']]}]},
+ lese:{t:'Ben ist acht Jahre alt. Er wohnt in Barranquilla. Im Park kann Ben gut laufen und springen. Er kann nicht schwimmen. Heute trägt Ben eine blaue Hose und gelbe Socken. Die Socken sind neu, aber die Schuhe sind alt.',
+  q:[{rf:'Ben ist neun Jahre alt.',r:0},{rf:'Ben kann gut laufen.',r:1},{rf:'Ben kann schwimmen.',r:0},{rf:'Die Socken sind neu.',r:1},{mc:'Was ist alt?',o:[['die Schuhe'],['die Socken'],['die Hose']]}]}},
+{id:'fest',name:'Das Schulfest',es:'La fiesta del colegio',emoji:'🎉',pal:'Anna',
+ weh:[['Fuß',1],['Hals'],['Kopf'],['Arm',1]],
+ kleid:[['Kleid','rot'],['Rock','blau'],['Schuhe','schwarz'],['T-Shirt','weiß']],
+ ordA:[['Anna','zieht','ein Kleid','an.'],['Ich','ziehe','einen Rock','an.']],
+ ordK:[['Du','kannst','gut','tanzen.'],['Wir','können','singen','und tanzen.']],
+ kann:[['Anna ___ gut singen.','kann','kannst','können'],['Ihr ___ gut tanzen.','könnt','kann','kannst'],['Du ___ gut malen.','kannst','kann','können']],
+ act:['tanzen','singen'],
+ adj:[['Kleid:rot','neu'],['Rock:blau','sauber'],['Schuhe:schwarz','alt'],['T-Shirt:weiß','schmutzig']],
+ cap:'*anna zieht ein rotes *kleid und schwarze *schuhe an.',
+ hoer:{t:'Heute ist das Schulfest. Anna zieht ein rotes Kleid an. Das Kleid ist neu. Tom zieht ein weißes T-Shirt und eine blaue Hose an. Anna kann gut singen. Tom kann gut tanzen. Aber jetzt sagt Tom: Meine Füße tun weh!',
+  q:[{mc:'Was zieht Anna an?',o:[['ein rotes Kleid','Kleid:rot'],['einen roten Rock','Rock:rot'],['ein blaues Kleid','Kleid:blau']]},{rf:'Das Kleid ist alt.',r:0},{mc:'Wer kann gut tanzen?',o:[['Tom'],['Anna'],['Mama']]},{rf:'Toms Füße tun weh.',r:1}]},
+ lese:{t:'Heute ist das Schulfest. Sofia trägt einen gelben Rock und ein weißes T-Shirt. Der Rock ist neu. Sofia kann gut tanzen, aber sie kann nicht gut singen. In der Pause kann sie essen und trinken. Das T-Shirt ist jetzt schmutzig!',
+  q:[{rf:'Sofia trägt einen gelben Rock.',r:1},{rf:'Der Rock ist alt.',r:0},{rf:'Sofia kann gut singen.',r:0},{rf:'Das T-Shirt ist schmutzig.',r:1},{mc:'Was kann Sofia in der Pause?',o:[['essen und trinken'],['schwimmen'],['lesen und malen']]}]}},
+{id:'morgen',name:'Am Morgen',es:'Por la mañana en casa',emoji:'⏰',pal:'Lukas',
+ weh:[['Zahn'],['Bauch'],['Rücken'],['Hand']],
+ kleid:[['Hose','braun'],['Pullover','grün'],['Socken','blau'],['Jacke','gelb']],
+ ordA:[['Ich','ziehe','eine Hose','an.'],['Du','ziehst','eine Mütze','an.']],
+ ordK:[['Ich','kann','gut','malen.'],['Heute','trage','ich','eine blaue Hose.']],
+ kann:[['Du ___ die Schuhe anziehen.','kannst','kann','können'],['Ich ___ gut lesen.','kann','kannst','könnt'],['Mama und Papa ___ gut singen.','können','kann','kannst']],
+ act:['essen','malen'],
+ adj:[['Hose:braun','alt'],['Pullover:grün','neu'],['Socken:blau','kaputt'],['Jacke:gelb','sauber']],
+ cap:'*ich ziehe eine braune *hose und blaue *socken an.',
+ hoer:{t:'Ben ist zu Hause. Er zieht eine braune Hose und einen grünen Pullover an. Die Hose ist alt. Der Pullover ist neu. Die Socken sind kaputt! Ben ist gesund. In der Pause kann er Fußball spielen.',
+  q:[{mc:'Was ist neu?',o:[['der Pullover','Pullover:grün'],['die Hose','Hose:braun'],['die Socken','Socken:blau']]},{rf:'Die Hose ist braun.',r:1,pic:'Hose:braun'},{rf:'Die Socken sind neu.',r:0},{mc:'Was kann Ben in der Pause?',o:[['Fußball spielen ⚽'],['schwimmen 🏊'],['tanzen 💃']]}]},
+ lese:{t:'Hallo, ich heiße Lukas. Ich bin neun Jahre alt und ich wohne in Berlin. Heute trage ich eine graue Hose, einen roten Pullover und schwarze Schuhe. Meine Jacke ist alt, aber sie ist nicht kaputt. In der Pause kann ich malen und lesen. Tschüs!',
+  q:[{rf:'Lukas wohnt in Berlin.',r:1},{rf:'Der Pullover ist grau.',r:0},{rf:'Die Jacke ist kaputt.',r:0},{rf:'Lukas kann in der Pause malen.',r:1},{mc:'Was ist schwarz?',o:[['die Schuhe'],['die Hose'],['die Jacke']]}]}}
+];
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const app=$('#app');
+let S={stars:{},best:0,theme:'azar'};
+try{const r=localStorage.getItem('mision-deutsch');if(r)S=Object.assign(S,JSON.parse(r));}catch(e){}
+const save=()=>{try{localStorage.setItem('mision-deutsch',JSON.stringify(S));}catch(e){}};
+const setStars=(k,n)=>{if((S.stars[k]||0)<n){S.stars[k]=n;save();}};
+const starStr=n=>'★'.repeat(n||0)+'☆'.repeat(3-(n||0));
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+const pickN=(a,n)=>shuffle(a).slice(0,n);
+const one=a=>a[Math.floor(Math.random()*a.length)];
+const cap=s=>s.replace(/\p{L}/u,c=>c.toUpperCase());
+let timers=[];
+const every=(fn,ms)=>{const id=setInterval(fn,ms);timers.push(id);return id;};
+function h(html){timers.forEach(clearInterval);timers=[];stopTalk();app.innerHTML=html;window.scrollTo(0,0);}
+
+/* ---------- Voz en alemán ---------- */
+const TTS='speechSynthesis' in window&&'SpeechSynthesisUtterance' in window;
+let voice=null;
+function loadVoice(){try{const vs=speechSynthesis.getVoices();voice=vs.find(v=>/de[-_]DE/i.test(v.lang)&&/Anna|Google|Katja|Petra|Marlene|Vicki/i.test(v.name))||vs.find(v=>/de[-_]DE/i.test(v.lang))||vs.find(v=>/^de/i.test(v.lang))||null;}catch(e){}}
+if(TTS){loadVoice();try{speechSynthesis.onvoiceschanged=loadVoice;}catch(e){}}
+function stopTalk(){if(TTS)try{speechSynthesis.cancel();}catch(e){}}
+function speak(t,rate){if(!TTS)return false;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t.replace(/[„“]/g,''));u.lang='de-DE';if(voice)u.voice=voice;u.rate=rate||.82;speechSynthesis.speak(u);return true;}catch(e){return false;}}
+const spk=t=>`<button class="spk" data-say="${t.replace(/"/g,'&quot;')}" aria-label="Escuchar en alemán">🔊</button>`;
+document.addEventListener('click',e=>{const b=e.target.closest('[data-say]');if(b)speak(b.dataset.say);});
+
+/* ---------- Avatar heredado de los otros juegos de Chispas ---------- */
+const DEF = { print: 'nada', pet: 'nada', mouth: 'sonrisa', cheekShape: 'redondas', cheekColor: '#ff7f96', shadow: 'nada', gems: 'nada', gemColor: '#ffffff' };
+let avN = 0, profile = null, mine = null;
+try { profile = JSON.parse(localStorage.getItem('repaso-perfil')); } catch (e) {}
+try { mine = JSON.parse(localStorage.getItem('english-cup-perfil')); } catch (e) {}
+function avatarSVG(p, mood, vb) {
+  if (!p) return '';
+  p = { ...DEF, ...p };
+  const H = p.hair, S = p.skin, id = 'avc' + (++avN), hs = p.hairStyle;
+  let s = `<svg viewBox="${vb || '0 0 120 120'}" preserveAspectRatio="xMidYMid slice" class="av" aria-hidden="true"><defs><clipPath id="${id}"><circle cx="60" cy="60" r="60"/></clipPath></defs><g clip-path="url(#${id})">`;
+  s += `<rect width="120" height="120" fill="${p.bg}"/>`;
+  if (hs === 'larga') s += `<path d="M27 60 Q25 22 60 22 Q95 22 93 60 L97 104 Q60 112 23 104Z" fill="${H}"/>`;
+  if (hs === 'coletas') s += `<circle cx="23" cy="64" r="14" fill="${H}"/><circle cx="97" cy="64" r="14" fill="${H}"/><circle cx="31" cy="56" r="4" fill="${p.shirt}"/><circle cx="89" cy="56" r="4" fill="${p.shirt}"/>`;
+  if (hs === 'moño') s += `<circle cx="60" cy="22" r="14" fill="${H}"/>`;
+  if (hs === 'rizos') s += [[32, 40], [44, 27], [60, 23], [76, 27], [88, 40], [29, 57], [91, 57], [31, 72], [89, 72]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="13" fill="${H}"/>`).join('');
+  if (hs === 'afro') s += `<circle cx="60" cy="50" r="42" fill="${H}"/>`;
+  if (hs === 'ondas') s += `<path d="M27 60 Q25 22 60 22 Q95 22 93 60 Q101 72 94 84 Q101 96 93 110 L27 110 Q19 96 26 84 Q19 72 27 60Z" fill="${H}"/>`;
+  if (hs === 'flequillo') s += `<path d="M25 62 Q23 21 60 21 Q97 21 95 62 L95 84 Q60 90 25 84Z" fill="${H}"/>`;
+  if (hs === 'cola') s += `<path d="M84 36 Q112 46 104 92 Q98 72 86 60Z" fill="${H}"/><circle cx="88" cy="42" r="4.5" fill="${p.shirt}"/>`;
+  if (hs === 'trenza') s += [[30, 72], [27, 84], [30, 96], [27, 108]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="7.5" fill="${H}"/>`).join('') + `<circle cx="27" cy="116" r="3.5" fill="${p.shirt}"/>`;
+  if (hs === 'chonguitos') s += `<circle cx="35" cy="30" r="13" fill="${H}"/><circle cx="85" cy="30" r="13" fill="${H}"/>`;
+  if (hs === 'melena') s += `<path d="M27 60 Q25 22 60 22 Q95 22 93 60 L95 82 Q86 90 82 74 L38 74 Q34 90 25 82Z" fill="${H}"/>`;
+  if (hs === 'dos trenzas') s += [[31, 70], [28, 81], [31, 92], [28, 103], [89, 70], [92, 81], [89, 92], [92, 103]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="7" fill="${H}"/>`).join('') + `<circle cx="28" cy="111" r="3.5" fill="${p.shirt}"/><circle cx="92" cy="111" r="3.5" fill="${p.shirt}"/>`;
+  if (hs === 'cola alta') s += `<path d="M52 26 Q44 4 60 2 Q80 2 84 22 Q88 36 80 44 Q78 26 68 22Z" fill="${H}"/><circle cx="60" cy="24" r="4.5" fill="${p.shirt}"/>`;
+  s += `<path d="M16 120 Q18 92 60 92 Q102 92 104 120Z" fill="${p.shirt}"/>`;
+  if (p.print !== 'nada') s += `<text x="60" y="116" text-anchor="middle" font-size="14">${p.print}</text>`;
+  s += `<rect x="52" y="78" width="16" height="16" fill="${S}"/>`;
+  s += `<circle cx="31" cy="60" r="5" fill="${S}"/><circle cx="89" cy="60" r="5" fill="${S}"/><circle cx="60" cy="58" r="29" fill="${S}"/>`;
+  if (hs === 'corta' || hs === 'larga') s += `<path d="M30 56 Q28 26 60 26 Q92 26 90 56 Q86 42 72 38 Q60 46 44 40 Q34 44 30 56Z" fill="${H}"/>`;
+  if (['coletas', 'moño', 'cola', 'trenza', 'chonguitos', 'dos trenzas', 'cola alta'].includes(hs)) s += `<path d="M31 52 Q32 27 60 27 Q88 27 89 52 Q75 36 60 36 Q45 36 31 52Z" fill="${H}"/>`;
+  if (hs === 'rizos' || hs === 'afro') s += [[40, 36, 10], [52, 31, 10], [67, 31, 10], [80, 36, 10], [34, 46, 8], [86, 46, 8]].map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${H}"/>`).join('');
+  if (hs === 'ondas') s += `<path d="M30 60 Q27 25 60 25 Q93 25 90 60 Q88 40 70 33 Q48 34 30 60Z" fill="${H}"/>`;
+  if (hs === 'flequillo') s += `<path d="M30 52 Q30 25 60 25 Q90 25 90 52Z" fill="${H}"/>`;
+  if (hs === 'degradado') s += `<path d="M31 50 Q31 28 60 28 Q89 28 89 50 Q76 38 60 38 Q44 38 31 50Z" fill="${H}" opacity=".4"/><path d="M36 41 Q37 21 60 21 Q83 21 84 41 Q72 34 60 34 Q48 34 36 41Z" fill="${H}"/>`;
+  if (hs === 'mohicano') s += `<path d="M31 50 Q31 29 60 29 Q89 29 89 50 Q76 39 60 39 Q44 39 31 50Z" fill="${H}" opacity=".3"/><path d="M51 42 Q47 14 60 6 Q73 14 69 42 Q60 37 51 42Z" fill="${H}"/>`;
+  if (hs === 'tazón') s += `<path d="M29 59 Q25 23 60 23 Q95 23 91 59 Q90 49 87 49 L33 49 Q30 49 29 59Z" fill="${H}"/>`;
+  if (hs === 'cortina') s += `<path d="M29 61 Q26 23 60 25 Q94 23 91 61 Q87 42 60 31 Q33 42 29 61Z" fill="${H}"/>`;
+  if (hs === 'rizos cortos') s += [[38, 37, 9], [48, 30, 9], [60, 27, 9], [72, 30, 9], [82, 37, 9], [33, 47, 7], [87, 47, 7]].map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${H}"/>`).join('');
+  if (hs === 'melena') s += `<path d="M30 58 Q26 26 58 24 Q93 23 90 58 Q89 44 80 37 Q58 45 39 33 Q32 44 30 58Z" fill="${H}"/>`;
+  if (hs === 'rapado') s += `<path d="M31 50 Q31 28 60 28 Q89 28 89 50 Q76 38 60 38 Q44 38 31 50Z" fill="${H}" opacity=".9"/>`;
+  if (hs === 'de lado') s += `<path d="M30 57 Q26 26 58 24 Q93 23 90 57 Q89 44 80 37 Q58 45 39 33 Q32 44 30 57Z" fill="${H}"/>`;
+  if (hs === 'copete') s += `<path d="M30 55 Q27 30 46 24 Q52 12 72 16 Q92 22 90 55 Q86 41 72 39 Q54 44 42 37 Q33 44 30 55Z" fill="${H}"/>`;
+  if (hs === 'puntas') s += `<path d="M30 55 L32 31 L40 39 L44 21 L52 34 L60 16 L68 34 L76 21 L80 39 L88 31 L90 55 Q76 40 60 40 Q44 40 30 55Z" fill="${H}" stroke="${H}" stroke-width="2" stroke-linejoin="round"/>`;
+  if (p.shadow !== 'nada') s += `<ellipse cx="49" cy="54.5" rx="7.5" ry="4.5" fill="${p.shadow}" opacity=".55"/><ellipse cx="71" cy="54.5" rx="7.5" ry="4.5" fill="${p.shadow}" opacity=".55"/>`;
+  const star5 = (x, y, r) => { let d = ''; for (let i = 0; i < 10; i++) { const a = Math.PI / 5 * i - Math.PI / 2, rr = i % 2 ? r * .45 : r; d += (i ? 'L' : 'M') + (x + rr * Math.cos(a)).toFixed(1) + ' ' + (y + rr * Math.sin(a)).toFixed(1); } return d + 'Z'; };
+  const eyeHeart = (x, y) => `<path d="M${x} ${y + 5} C${x - 8} ${y - 1} ${x - 4} ${y - 7} ${x} ${y - 3} C${x + 4} ${y - 7} ${x + 8} ${y - 1} ${x} ${y + 5}Z" fill="#e0245e"/>`;
+  if (p.eyes === 'estrellas') s += `<path d="${star5(49, 58, 6.5)}" fill="#f5b301" stroke="#2b2b2b" stroke-width="1" stroke-linejoin="round"/><path d="${star5(71, 58, 6.5)}" fill="#f5b301" stroke="#2b2b2b" stroke-width="1" stroke-linejoin="round"/>`;
+  else if (p.eyes === 'corazones') s += eyeHeart(49, 58) + eyeHeart(71, 58);
+  else if (p.eyes === 'dormilón') s += `<path d="M44 57 Q49 62 54 57 M66 57 Q71 62 76 57" stroke="#2b2b2b" stroke-width="3" fill="none" stroke-linecap="round"/><text x="81" y="47" font-size="10" font-weight="700" fill="#2b2b2b">z</text><text x="88" y="40" font-size="7" font-weight="700" fill="#2b2b2b">z</text>`;
+  else if (p.eyes === 'guiño') s += `<circle cx="49" cy="58" r="3.8" fill="#2b2b2b"/><circle cx="50.2" cy="56.8" r="1.2" fill="#fff"/><path d="M66 58 Q71 62 76 58" stroke="#2b2b2b" stroke-width="3" fill="none" stroke-linecap="round"/>`;
+  else if (p.eyes === 'grandes') s += `<ellipse cx="49" cy="57" rx="6" ry="7" fill="#fff" stroke="#2b2b2b" stroke-width="1.5"/><ellipse cx="71" cy="57" rx="6" ry="7" fill="#fff" stroke="#2b2b2b" stroke-width="1.5"/><circle cx="50" cy="58" r="3.6" fill="#2b2b2b"/><circle cx="72" cy="58" r="3.6" fill="#2b2b2b"/><circle cx="51.3" cy="56.6" r="1.2" fill="#fff"/><circle cx="73.3" cy="56.6" r="1.2" fill="#fff"/>`;
+  else if (p.eyes === 'felices') s += `<path d="M44 59 Q49 53 54 59 M66 59 Q71 53 76 59" stroke="#2b2b2b" stroke-width="3" fill="none" stroke-linecap="round"/>`;
+  else s += `<circle cx="49" cy="58" r="3.8" fill="#2b2b2b"/><circle cx="71" cy="58" r="3.8" fill="#2b2b2b"/><circle cx="50.2" cy="56.8" r="1.2" fill="#fff"/><circle cx="72.2" cy="56.8" r="1.2" fill="#fff"/>`;
+  if (p.eyes === 'pestañas') s += `<path d="M44 54 L41 51 M46.5 52.5 L45 49 M76 54 L79 51 M73.5 52.5 L75 49" stroke="#2b2b2b" stroke-width="2" stroke-linecap="round"/>`;
+  const cc = p.cheekColor, csh = p.cheekShape;
+  const heart = (x, y) => `<path d="M${x} ${y + 4} C${x - 7} ${y - 1} ${x - 4} ${y - 7} ${x} ${y - 3} C${x + 4} ${y - 7} ${x + 7} ${y - 1} ${x} ${y + 4}Z" fill="${cc}" opacity=".7"/>`;
+  if (csh === 'redondas') s += `<circle cx="43" cy="68" r="5" fill="${cc}" opacity=".45"/><circle cx="77" cy="68" r="5" fill="${cc}" opacity=".45"/>`;
+  else if (csh === 'óvalo') s += `<ellipse cx="42" cy="68" rx="7.5" ry="4" fill="${cc}" opacity=".45"/><ellipse cx="78" cy="68" rx="7.5" ry="4" fill="${cc}" opacity=".45"/>`;
+  else if (csh === 'corazones') s += heart(43, 68) + heart(77, 68);
+  else if (csh === 'rayitas') s += `<g stroke="${cc}" stroke-width="1.8" stroke-linecap="round" opacity=".85">` + [37, 41, 45].map(x => `<path d="M${x} 70 L${x + 3} 66"/>`).join('') + [72, 76, 80].map(x => `<path d="M${x} 66 L${x + 3} 70"/>`).join('') + `</g>`;
+  const L = '#7a2633', ln = d => `<path d="${d}" stroke="${L}" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;
+  const MOUTHS = {
+    sonrisa: ln('M52 70 Q60 77 68 70'),
+    sonrisota: `<path d="M49 67 Q60 83 71 67Z" fill="${L}"/><path d="M53 70 Q60 75 67 70" stroke="#fff" stroke-width="2" fill="none"/>`,
+    dientes: `<path d="M50 68 Q60 80 70 68Z" fill="${L}"/><path d="M51.5 69 L68.5 69 Q66 72.5 60 72.5 Q54 72.5 51.5 69Z" fill="#fff"/>`,
+    lengua: `<path d="M50 68 Q60 79 70 68Z" fill="${L}"/><path d="M57 72 Q57 80 62 80 Q67 80 67 72Z" fill="#ff7f96" stroke="${L}" stroke-width="1.2"/><path d="M62 73 L62 77" stroke="#e0577c" stroke-width="1.2"/>`,
+    gatito: ln('M52 70 Q56 74.5 60 70 Q64 74.5 68 70'),
+    beso: `<path d="M57.5 67.5 Q62 69.5 59 71 Q62.5 72.5 57.5 75" stroke="${L}" stroke-width="2.6" fill="none" stroke-linecap="round"/><path d="M73 75 C69.5 72.5 70.5 69 73 71 C75.5 69 76.5 72.5 73 75Z" fill="#ff4f81"/>`,
+    'tímida': ln('M55 71 Q61 74.5 66 70'),
+    sorpresa: `<ellipse cx="60" cy="72" rx="4" ry="4.5" fill="${L}"/>`,
+    seria: ln('M53 71 L67 71'),
+    triste: ln('M52 74 Q60 68 68 74'),
+    colmillos: ln('M52 70 Q60 77 68 70') + `<path d="M54.5 72.3L56.5 77.5L58.8 73.8ZM61.2 73.8L63.5 77.5L65.5 72.3Z" fill="#fff" stroke="${L}" stroke-width=".7" stroke-linejoin="round"/>`,
+    bigote: `<path d="M60 67.5 Q53 62 45 67 Q52 72 60 69 Q68 72 75 67 Q67 62 60 67.5Z" fill="#4a2d1a"/>` + ln('M55 74 Q60 77.5 65 74'),
+    chicle: `<circle cx="62" cy="75" r="8.5" fill="#ff8fc0" stroke="#e0577c" stroke-width="1"/><circle cx="59" cy="72" r="2.2" fill="#fff" opacity=".85"/>`
+  };
+  s += MOUTHS[mood === 'happy' ? 'sonrisota' : mood === 'think' ? 'sorpresa' : p.mouth] || MOUTHS.sonrisa;
+  const gc = p.gemColor;
+  const pearl = (x, y, r) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${gc}" stroke="rgba(0,0,0,.28)" stroke-width=".6"/><circle cx="${x - r * .35}" cy="${y - r * .35}" r="${r * .35}" fill="#fff" opacity=".9"/>`;
+  const spark = (x, y, r) => `<path d="M${x} ${y - r} Q${x} ${y} ${x + r} ${y} Q${x} ${y} ${x} ${y + r} Q${x} ${y} ${x - r} ${y} Q${x} ${y} ${x} ${y - r}Z" fill="${gc}" stroke="rgba(0,0,0,.3)" stroke-width=".6"/>`;
+  if (p.gems === 'ojos') s += [[42, 63], [45.5, 65.5], [49.5, 66.5], [78, 63], [74.5, 65.5], [70.5, 66.5]].map(([x, y]) => pearl(x, y, 1.8)).join('');
+  if (p.gems === 'frente') s += [[50, 46], [55, 44], [60, 43], [65, 44], [70, 46]].map(([x, y], i) => pearl(x, y, i === 2 ? 2.6 : 2)).join('');
+  if (p.gems === 'mejillas') s += [[36, 65], [37.5, 70.5], [84, 65], [82.5, 70.5]].map(([x, y]) => pearl(x, y, 2)).join('');
+  if (p.gems === 'estrellas') s += spark(38, 51, 4) + spark(82, 51, 4) + spark(84, 66, 3);
+  if (p.gems === 'corazón') s += `<path d="M76 70 C71 66.5 73 62 76 64.5 C79 62 81 66.5 76 70Z" fill="${gc}" stroke="rgba(0,0,0,.3)" stroke-width=".6"/>`;
+  if (p.acc === 'gafas') s += `<g stroke="#2f3542" stroke-width="2.6" fill="#fff" fill-opacity=".18"><circle cx="49" cy="58" r="8.5"/><circle cx="71" cy="58" r="8.5"/><path d="M57.5 58 L62.5 58" fill="none"/></g>`;
+  if (p.acc === 'lazo') s += `<path d="M84 32 L71 23 L72 41Z M84 32 L97 23 L96 41Z" fill="#ff4f81"/><circle cx="84" cy="32" r="4.5" fill="#d6265a"/>`;
+  if (p.acc === 'corona') s += `<path d="M41 30 L45 14 L53 24 L60 9 L67 24 L75 14 L79 30Z" fill="#f5c400" stroke="#c99a00" stroke-width="2" stroke-linejoin="round"/>`;
+  if (p.acc === 'flor') s += [[84, 26], [91, 31], [88, 39], [80, 39], [77, 31]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="5.5" fill="#fff" stroke="#f2a7c0"/>`).join('') + `<circle cx="84" cy="33" r="4" fill="#f5b301"/>`;
+  if (p.acc === 'estrella') s += `<polygon points="86,20 89,28 97,28 91,33 93,41 86,36 79,41 81,33 75,28 83,28" fill="#f5c400" stroke="#c99a00" stroke-width="1.5" stroke-linejoin="round"/>`;
+  if (p.acc === 'diadema') s += `<path d="M31 46 Q32 22 60 22 Q88 22 89 46" stroke="#ff4f81" stroke-width="6" fill="none" stroke-linecap="round"/><circle cx="60" cy="22" r="4" fill="#fff"/>`;
+  if (p.acc === 'mariposa') s += `<g transform="translate(85 32)"><ellipse cx="-6" cy="-4" rx="7" ry="6" fill="#8a3fc7"/><ellipse cx="6" cy="-4" rx="7" ry="6" fill="#8a3fc7"/><ellipse cx="-5" cy="5" rx="5" ry="4" fill="#b77ee0"/><ellipse cx="5" cy="5" rx="5" ry="4" fill="#b77ee0"/><rect x="-1.5" y="-8" width="3" height="16" rx="1.5" fill="#2f3542"/></g>`;
+  if (p.acc === 'arcoíris') s += `<g fill="none" stroke-width="3.5" stroke-linecap="round"><path d="M73 38 A11 11 0 0 1 95 38" stroke="#e84a4a"/><path d="M76.5 38 A7.5 7.5 0 0 1 91.5 38" stroke="#f5c400"/><path d="M80 38 A4 4 0 0 1 88 38" stroke="#2f7fe0"/></g>`;
+  if (p.acc === 'nota') s += `<g fill="#2f3542"><ellipse cx="88" cy="40" rx="5.5" ry="4.2"/><rect x="91.5" y="18" width="2.6" height="22"/><path d="M94 18 Q103 22 101 31 Q99 25 94 25Z"/></g>`;
+  if (p.acc === 'audífonos') s += `<path d="M28 60 Q26 17 60 17 Q94 17 92 60" stroke="#2f3542" stroke-width="6" fill="none"/><rect x="22" y="51" width="13" height="21" rx="5" fill="#ff4f81"/><rect x="85" y="51" width="13" height="21" rx="5" fill="#ff4f81"/>`;
+  if (p.acc === 'gorro') s += `<path d="M29 50 Q29 14 60 14 Q91 14 91 50Z" fill="#ff8a3d"/><rect x="27" y="44" width="66" height="10" rx="5" fill="#e06a1f"/><circle cx="60" cy="12" r="7" fill="#fff"/>`;
+  if (p.acc === 'gafas de sol') s += `<rect x="38" y="52" width="20" height="12" rx="5" fill="#1d2330"/><rect x="62" y="52" width="20" height="12" rx="5" fill="#1d2330"/><path d="M58 56H62M38 56L31 54M82 56L89 54" stroke="#1d2330" stroke-width="2.5" fill="none"/><path d="M42 55L47 55M66 55L71 55" stroke="#fff" stroke-width="1.5" opacity=".6"/>`;
+  if (p.acc === 'antifaz') s += `<path d="M35 52 Q48 45 60 52 Q72 45 85 52 Q87 63 76 66 Q66 67 60 60 Q54 67 44 66 Q33 63 35 52Z" fill="#d42a3a"/><ellipse cx="49" cy="58" rx="5.5" ry="4.5" fill="#fff"/><ellipse cx="71" cy="58" rx="5.5" ry="4.5" fill="#fff"/><circle cx="49" cy="58" r="2.6" fill="#2b2b2b"/><circle cx="71" cy="58" r="2.6" fill="#2b2b2b"/>`;
+  if (p.acc === 'cinta') s += `<path d="M31 43 Q60 33 89 43 L89 50 Q60 40 31 50Z" fill="#e2432a"/><path d="M88 45 L101 40 L98 49 L104 56 L91 51Z" fill="#c2321c"/>`;
+  if (p.acc === 'gorra atrás') s += `<path d="M30 45 Q30 15 60 15 Q90 15 90 45Z" fill="#11877b"/><path d="M31 40 Q19 39 14 47 Q24 50 33 46Z" fill="#0b5f57"/><path d="M47 45 Q60 36 73 45" stroke="#0b5f57" stroke-width="3" fill="none"/>`;
+  if (p.acc === 'pirata') s += `<path d="M22 41 Q40 31 43 15 Q60 5 77 15 Q80 31 98 41 Q60 30 22 41Z" fill="#1d2330"/><circle cx="60" cy="22" r="5.5" fill="#fff"/><circle cx="58" cy="21" r="1.3" fill="#1d2330"/><circle cx="62" cy="21" r="1.3" fill="#1d2330"/><path d="M53 30L67 34M67 30L53 34" stroke="#fff" stroke-width="2" stroke-linecap="round"/>`;
+  if (p.acc === 'dino') s += `<path d="M47 17L51 5L57 15ZM56 14L61 1L67 14ZM66 15L72 5L76 18Z" fill="#f0a202"/><path d="M29 49 Q27 14 60 14 Q93 14 91 49 Q77 35 60 35 Q43 35 29 49Z" fill="#3aa655"/><circle cx="45" cy="26" r="4.5" fill="#fff"/><circle cx="75" cy="26" r="4.5" fill="#fff"/><circle cx="45" cy="26.5" r="2" fill="#2b2b2b"/><circle cx="75" cy="26.5" r="2" fill="#2b2b2b"/>`;
+  if (p.acc === 'gorra') s += `<path d="M30 45 Q30 15 60 15 Q90 15 90 45Z" fill="#2f6fd6"/><path d="M56 38 Q92 34 106 47 Q90 52 56 47Z" fill="#1f4f9e"/><circle cx="60" cy="16" r="3" fill="#1f4f9e"/>`;
+  if (p.acc === 'rayo') s += `<polygon points="90,14 77,33 85,33 79,48 96,27 87,27" fill="#f5c400" stroke="#c99a00" stroke-width="1.5" stroke-linejoin="round"/>`;
+  if (p.acc === 'balón') s += `<circle cx="88" cy="30" r="10" fill="#fff" stroke="#2f3542" stroke-width="2"/><polygon points="88,25 92.5,28.5 90.8,33.5 85.2,33.5 83.5,28.5" fill="#2f3542"/><path d="M88 25V20M92.5 28.5L97 27M90.8 33.5L93.5 38M85.2 33.5L82.5 38M83.5 28.5L79 27" stroke="#2f3542" stroke-width="1.5"/>`;
+  if (p.acc === 'orejas de gato') s += `<path d="M34 36L35 14L52 26Z" fill="${H}"/><path d="M86 36L85 14L68 26Z" fill="${H}"/><path d="M38 31L38.5 20L47 26.5Z" fill="#ff9ec4"/><path d="M82 31L81.5 20L73 26.5Z" fill="#ff9ec4"/>`;
+  if (p.acc === 'orejas de conejo') s += `<ellipse cx="46" cy="14" rx="7" ry="17" fill="#fff" stroke="#d9c6cf" transform="rotate(-10 46 14)"/><ellipse cx="74" cy="14" rx="7" ry="17" fill="#fff" stroke="#d9c6cf" transform="rotate(10 74 14)"/><ellipse cx="46" cy="15" rx="3" ry="11" fill="#ff9ec4" transform="rotate(-10 46 15)"/><ellipse cx="74" cy="15" rx="3" ry="11" fill="#ff9ec4" transform="rotate(10 74 15)"/>`;
+  if (p.acc === 'unicornio') s += `<path d="M60 1L53 28L67 28Z" fill="#f5c400" stroke="#c99a00" stroke-width="1.5" stroke-linejoin="round"/><path d="M56.5 14L64 11M55 21L66 17" stroke="#c99a00" stroke-width="1.5"/>`;
+  if (p.acc === 'tiara') s += `<path d="M40 34 Q44 22 52 28 Q56 16 60 14 Q64 16 68 28 Q76 22 80 34" stroke="#c9ccd6" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="60" cy="21" r="3.5" fill="#ff4f81"/><circle cx="48" cy="29" r="2" fill="#7ad3ff"/><circle cx="72" cy="29" r="2" fill="#7ad3ff"/>`;
+  if (p.acc === 'mago') s += `<path d="M60 -6L38 33L82 33Z" fill="#5a2482"/><ellipse cx="60" cy="33" rx="31" ry="6.5" fill="#43186b"/><path d="${star5(58, 17, 5)}" fill="#f5c400"/><circle cx="67" cy="26" r="1.6" fill="#f5c400"/><circle cx="52" cy="27" r="1.3" fill="#f5c400"/>`;
+  if (p.acc === 'casco espacial') s += `<circle cx="60" cy="56" r="41" fill="#a9d4ff" fill-opacity=".22" stroke="#e8eef5" stroke-width="5"/><path d="M30 38 Q40 22 56 19" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" opacity=".8"/><rect x="50" y="94" width="20" height="6" rx="3" fill="#c9ccd6"/>`;
+  if (p.acc === 'pecas') s += [[41, 64], [45, 67], [40, 69], [79, 64], [75, 67], [80, 69]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="1.3" fill="#8a5a3c"/>`).join('');
+  if (p.pet !== 'nada') s += `<text x="89" y="101" text-anchor="middle" font-size="23">${p.pet}</text>`;
+  return s + `</g></svg>`;
+}
+
+const hasAvatar = () => !!(profile && profile.skin);
+const playerName = () => String((hasAvatar() && profile.name) || (mine && mine.name) || '').replace(/[&<>"]/g, '');
+const avatarHTML = (mood, cls) => hasAvatar() ? `<span class="avwrap ${cls || ''}">${avatarSVG(profile, mood || '')}</span>` : (mine && mine.emo ? `<span class="avwrap emo ${cls || ''}">${String(mine.emo).replace(/[&<>"]/g, '')}</span>` : '');
+
+
+/* ---------- Retos ---------- */
+let TH=null;
+const pickTheme=()=>THEMES.find(t=>t.id===S.theme)||one(THEMES);
+const rf=(st,r,pic_,de)=>({t:'mc',q:'¿Richtig (verdadero) o falsch (falso)?',de:st,pic:pic_,fixed:1,right:r?0:1,opts:[{h:'✔ richtig'},{h:'✘ falsch'}]});
+const fill=(a,q)=>({t:'mc',q:q||'Elige la palabra correcta.',blank:a[0],opts:a.slice(1).map(x=>({h:x})),sayAfter:a[0].replace('___',a[1])});
+const qFrom=x=>x.rf?rf(x.rf,x.r,x.pic?pic(x.pic):''):{t:'mc',q:'Elige la respuesta correcta.',de:x.mc,big:x.o[0][1]?1:0,opts:x.o.map(o=>({h:(o[1]?pic(o[1]):'')+`<span>${o[0]}</span>`}))};
+const RETOS=[
+{id:'koerper',name:'Körperteile',es:'Las partes del cuerpo',color:'#e0457b',
+ rule:'Aprende cada palabra con su artículo: <b>der</b>, <b>die</b> o <b>das</b>. El artículo es parte de la palabra.',
+ rounds:th=>{const ps=shuffle(BODY.map(b=>b[0]));
+  return [...ps.slice(0,5).map(p=>({t:'tap',part:p})),
+   ...ps.slice(5,8).map(p=>({t:'mc',q:'¿Qué parte del cuerpo señala el punto?',fig:{only:p},opts:[{h:BP[p].art+' '+p},...pickN(ps.filter(x=>x!==p),2).map(x=>({h:BP[x].art+' '+x}))],why:`${BP[p].art} ${p} = ${ES[p]}`,sayAfter:BP[p].art+' '+p})),
+   ...ps.slice(8,10).map(p=>({t:'mc',q:`¿Cuál es el artículo de ${p} (${ES[p]})?`,fixed:1,right:['der','die','das'].indexOf(BP[p].art),opts:['der','die','das'].map(a=>({h:a+' '+p})),why:`${BP[p].art} ${p} · plural: die ${BP[p].pl}`,sayAfter:BP[p].art+' '+p}))];},
+ paper:th=>{const ps=pickN(BODY.map(b=>b[0]),8);
+  return {title:'Simon sagt',need:'Tu cuerpo, un adulto, una hoja y colores.',
+  steps:['Ponte de pie frente a la pantalla. Un adulto toca el botón y lee la orden (o suena en alemán).','Si la orden empieza con <b>Simon sagt</b>, señala esa parte de tu cuerpo. Si no, ¡quédate como una estatua!','Después dibuja un cuerpo en la hoja y escribe 8 partes con su artículo.'],
+  deck:{label:'Siguiente orden',cards:ps.map((p,i)=>{const sim=i%3!==2;return {big:(sim?'Simon sagt: ':'')+zeig(p),say:(sim?'Simon sagt: ':'')+zeig(p),note:sim?`Señala: ${ES[p]}`:'Sin «Simon sagt»: no te muevas'};})},
+  check:['Me equivoqué máximo 2 veces en Simon sagt.','Dibujé el cuerpo y escribí 8 partes en alemán.','Cada palabra tiene su artículo: der, die o das.']};}},
+{id:'weh',name:'Was tut weh?',es:'Dolor y salud',color:'#d8394a',
+ rule:'Una cosa duele: <b>tut weh</b>. Varias cosas duelen: <b>tun weh</b>. Con der y das se usa <b>mein</b>. Con die y con plurales se usa <b>meine</b>.',
+ rounds:th=>{const w=th.weh,x=w[0],y=w[2];
+  const bad=([p,pl])=>{const P=BP[p];return pl?[`Meine ${P.pl} tut weh.`,`Mein ${P.pl} tun weh.`]:[`${P.art==='die'?'Mein':'Meine'} ${p} tut weh.`,`${P.art==='die'?'Meine':'Mein'} ${p} tun weh.`];};
+  return [...w.slice(0,3).map(a=>({t:'mc',q:'¿Qué dice el niño?',fig:{pain:a[0],pl:a[1]},opts:[weh(...a),...bad(a)].map(s=>({h:s})),why:weh(...a)+' = '+(a[1]?'Me duelen ':'Me duele ')+(a[1]?`${ES[a[0]].replace(/^el /,'los ').replace(/^la /,'las ')} (plural)`:ES[a[0]])+'.',sayAfter:weh(...a)})),
+   fill([`Meine Zähne ___ weh.`,'tun','tut'],'¿tut o tun?'),
+   fill([`${BP[w[3][0]].art==='die'?'Meine':'Mein'} ${w[3][0]} ___ weh.`,'tut','tun'],'¿tut o tun?'),
+   {t:'mc',q:'¿mein o meine?',blank:`___ ${w[1][0]} tut weh.`,opts:[{h:BP[w[1][0]].art==='die'?'Meine':'Mein'},{h:BP[w[1][0]].art==='die'?'Mein':'Meine'}],why:`${BP[w[1][0]].art} ${w[1][0]} → ${BP[w[1][0]].art==='die'?'meine':'mein'}`},
+   {t:'order',q:'Ordena la frase.',tok:weh(...x).replace('.','').split(' ').map((t,i,a)=>i===a.length-1?t+'.':t)},
+   {t:'mc',q:'Tu amigo dice esto. ¿Qué le respondes?',de:'Ich bin krank. '+weh(...y),opts:[{h:'Gute Besserung!'},{h:'Ich bin gesund.'},{h:'Was ist los?'}],why:'Gute Besserung! = ¡Que te mejores!'},
+   {t:'mc',q:'¿Qué significa?',de:'Ich bin gesund.',opts:[{h:'Estoy sano.'},{h:'Estoy enfermo.'},{h:'Me duele la cabeza.'}]}];},
+ paper:th=>{const cs=[...th.weh,...pickN([['Kopf'],['Bauch'],['Fuß',1],['Hand'],['Knie'],['Nase']].filter(a=>!th.weh.some(b=>b[0]===a[0]&&!!b[1]===!!a[1])),2)];
+  return {title:'Doktor-Spiel',need:'Un adulto o un hermano, cuaderno y lápiz. Si tienes una curita o una venda, ¡mejor!',
+  steps:['Tú eres el paciente. Mira el dibujo, tócate donde duele y di la frase en alemán: «Mein … tut weh» o «Meine … tun weh».','El doctor pregunta «Was ist los?» y al final responde «Gute Besserung!». Toca «Ver la frase» para comprobar.','Después cambien de papel. Al final escribe 5 frases con 5 partes del cuerpo distintas.'],
+  deck:{label:'Siguiente paciente',reveal:'Ver la frase',cards:cs.map(a=>({html:figure({pain:a[0],pl:a[1]}),hid:weh(...a),say:weh(...a)}))},
+  check:['Dije las frases en voz alta sin leerlas.','Usé bien tut (una cosa) y tun (varias cosas).','Escribí 5 frases con mein o meine.']};}},
+{id:'kleid',name:'Kleidung',es:'La ropa y el verbo anziehen',color:'#2f6bff',
+ rule:'<b>anziehen</b> se parte en dos: <b>ziehe</b> va en la posición 2 y <b>an</b> va al final. <i>Ich <b>ziehe</b> eine Jacke <b>an</b>.</i>',
+ rounds:th=>{const k=th.kleid,other=(n,c)=>{const n2=one(CLOTHES.filter(x=>x!==n)),c2=one(DCOL.filter(x=>x!==c));return [[n,c2],[n2,c],[n2,c2]];};
+  const subj=[['Ich','ziehe'],['Du','ziehst'],['Sie','zieht'],['Wir','ziehen']];const co=one(Object.keys(COL));
+  return [...k.slice(0,2).map(([n,c])=>({t:'mc',q:'Lee la frase y toca el dibujo correcto.',de:`Ich ziehe ${acc(n,c)} an.`,big:1,opts:[[n,c],...other(n,c)].map(([a,b])=>({h:pic(a+':'+b)})),why:`${the(n)} = ${ES[n]} · ${c}`})),
+   (([n,c])=>({t:'mc',q:'En el examen los colores vienen escritos. ¿Qué frase describe el dibujo?',pic:`<div class="bw">${pic(n)}<b>${c}</b></div>`,opts:[`Heute trage ich ${acc(n,c)}.`,...other(n,c).slice(0,2).map(([a,b])=>`Heute trage ich ${acc(a,b)}.`)].map(s=>({h:s})),sayAfter:`Heute trage ich ${acc(n,c)}.`}))(k[2]),
+   {t:'mc',q:'¿Qué color es?',pic:`<svg viewBox="0 0 100 60" class="pic"><path d="M12 30Q10 8 40 10Q60 4 80 14Q98 26 84 44Q66 58 40 52Q14 52 12 30Z" fill="${COL[co]}" stroke="${K}" stroke-width="3"/></svg>`,opts:[co,...pickN(Object.keys(COL).filter(x=>x!==co),3)].map(s=>({h:s})),sayAfter:co},
+   (([n,c],[s,v])=>fill([`${s} ___ ${acc(n,c)} an.`,v,...['ziehe','ziehst','zieht','ziehen'].filter(x=>x!==v&&!(v==='ziehen'&&x==='zieht')).slice(0,2)],'Elige la forma correcta de anziehen.'))(k[3],one(subj)),
+   ...th.ordA.map(tok=>({t:'order',q:'Ordena la frase. Recuerda: an va al final.',tok})),
+   {t:'mc',q:'¿Qué prenda es?',pic:pic(k[1][0]+':'+k[1][1]),opts:[k[1][0],...pickN(CLOTHES.filter(x=>x!==k[1][0]),2)].map(n=>({h:the(n)})),why:`${the(k[1][0])} = ${ES[k[1][0]]}`,sayAfter:the(k[1][0])}];},
+ paper:th=>({title:'Dictado de ropa',need:'Hoja, lápiz y colores. Después vas a ir a tu armario.',
+  steps:['Dibuja un niño o una niña sin ropa de colores. Toca el botón: cada orden dice una prenda y un color.','Dibuja la prenda con ese color. Al final toca «Ver los dibujos» y compara.','Ahora ve a tu armario, saca 3 prendas de verdad y póntelas diciendo: «Ich ziehe … an.»'],
+  deck:{label:'Siguiente prenda',reveal:'Ver el dibujo',cards:th.kleid.map(([n,c])=>({big:`Zieh ${acc(n,c)} an!`,say:`Zieh ${acc(n,c)} an!`,hidHtml:pic(n+':'+c)+`<p>${ES[n]} · ${c}</p>`}))},
+  check:['Dibujé las 4 prendas correctas.','Los 4 colores son los correctos.','Me puse 3 prendas diciendo «Ich ziehe … an.»']})},
+{id:'kann',name:'Ich kann …',es:'El verbo können',color:'#1e9e6a',
+ rule:'<b>können</b> va en la posición 2 y el otro verbo va al final: <i>Ich <b>kann</b> gut Fußball <b>spielen</b>.</i> ich kann · du kannst · er/sie kann · wir können · ihr könnt · sie können',
+ rounds:th=>[...th.kann.map(a=>fill(a,'Elige la forma correcta de können.')),
+  ...th.act.map(a=>({t:'mc',q:'¿Qué puede hacer?',pic:`<div class="scene">${ACT[a]}</div>`,opts:[a,...pickN(Object.keys(ACT).filter(x=>x!==a&&x!=='laufen'&&x!=='springen'),2)].map(x=>({h:`Ich kann ${x}.`})),sayAfter:`Ich kann ${a}.`})),
+  ...th.ordK.map(tok=>({t:'order',q:'Ordena la frase. El verbo va en la posición 2.',tok})),
+  {t:'mc',q:'Responde con una frase correcta.',de:'Kannst du schwimmen?',opts:[{h:'Nein, ich kann nicht schwimmen.'},{h:'Nein, ich nicht kann schwimmen.'},{h:'Nein, ich schwimmen kann nicht.'}],why:'kann va en la posición 2, nicht después y el verbo al final.'}],
+ paper:th=>{const as=[...th.act,...pickN(Object.keys(ACT).filter(a=>!th.act.includes(a)),3)];
+  return {title:'Mímica y entrevista',need:'Tu familia, cuaderno y lápiz.',
+  steps:['Juego de mímica: toca el botón, mira la actividad en secreto y actúala sin hablar. Tu familia adivina. Tú confirmas en alemán: «Ja, ich kann …!»','Entrevista a 2 personas de tu casa. Pregunta «Kannst du …?» con 3 actividades y anota si responden ja o nein.','Escribe 5 frases que empiecen con «In der Pause kann ich …».'],
+  deck:{label:'Siguiente actividad',cards:as.map(a=>({html:`<div class="scene">${ACT[a]}</div>`,big:`Ich kann ${a}.`,say:`Ich kann ${a}.`}))},
+  check:['Dije «Ich kann …» con 5 actividades.','Hice las preguntas con «Kannst du …?»','Escribí 5 frases con kann y el verbo al final.']};}},
+{id:'muell',name:'Müll und Adjektive',es:'Basura, reciclaje y adjetivos',color:'#8a4fe0',
+ rule:'sauber ↔ schmutzig · neu ↔ alt · kaputt. Después de <b>ist</b> o <b>sind</b> el adjetivo no cambia: <i>Die Jacke ist neu. Die Schuhe sind alt.</i>',
+ rounds:th=>{const objs=pickN(['Flasche','Dose','Tüte','Papier','Mülleimer'],2),o=one(Object.keys(OPP)),pl=one(['Schuhe','Socken','Handschuhe']),ad=one(['alt','neu','sauber']);
+  return [...objs.map(n=>({t:'mc',q:'¿Qué es?',pic:pic(n),opts:[n,...pickN(['Flasche','Dose','Tüte','Papier','Mülleimer'].filter(x=>x!==n),2)].map(x=>({h:the(x)})),why:`${the(n)} = ${ES[n]}`,sayAfter:the(n)})),
+   ...th.adj.map(([k,a])=>{const n=k.split(':')[0];return {t:'mc',q:'Mira el dibujo. ¿Cómo está?',pic:pic(k,a),blank:isSent(n,'___'),opts:[a,...pickN(['sauber','schmutzig','kaputt','neu','alt'].filter(x=>x!==a&&x!==CONF[a]),2)].map(x=>({h:x})),why:`${a} = ${ES[a]}`,sayAfter:isSent(n,a)};}),
+   {t:'mc',q:`¿Cuál es el opuesto de ${o}?`,opts:[OPP[o],...pickN(['sauber','schmutzig','kaputt','neu','alt'].filter(x=>x!==o&&x!==OPP[o]),2)].map(x=>({h:x})),why:`${o} (${ES[o]}) ↔ ${OPP[o]} (${ES[OPP[o]]})`},
+   fill([`Die ${pl} ___ ${ad}.`,'sind','ist'],'¿ist o sind?'),
+   {t:'mc',q:'¿Qué significa?',de:'Wir sammeln und sortieren den Müll.',opts:[{h:'Recogemos y separamos la basura.'},{h:'Botamos la basura en el patio.'},{h:'La basura está limpia.'}]}];},
+ paper:th=>({title:'Müll-Detektiv',need:'Cuaderno, lápiz y permiso para buscar por la casa. Dos cajas o bolsas para separar.',
+  steps:['Busca en tu casa 5 objetos: uno nuevo, uno viejo, uno roto, uno limpio y uno sucio. Señala cada uno y di: «Das ist neu.» «Das ist alt.» «Das ist kaputt.»','Con un adulto, junta papel y plástico limpios para reciclar. Sepáralos en dos montones diciendo: «Das ist Papier.» «Das ist Plastik.»','Escribe 5 frases con los 5 adjetivos, como: «Die Flasche ist sauber.»'],
+  deck:{label:'Siguiente pista',cards:th.adj.map(([k,a])=>({html:pic(k,a),big:isSent(k.split(':')[0],a),say:isSent(k.split(':')[0],a)}))},
+  check:['Encontré y nombré los 5 objetos en alemán.','Separé el papel y el plástico.','Escribí 5 frases con ist o sind.']})},
+{id:'hoeren',name:'Hören und Lesen',es:'Escuchar y leer',color:'#f08a1c',
+ rule:'No hace falta entender cada palabra. Busca las que ya conoces: partes del cuerpo, ropa, colores y adjetivos. Cuidado con <b>nicht</b> (no), <b>aber</b> (pero) y <b>auch</b> (también).',
+ rounds:th=>{const A={plays:0,shown:0};
+  return [...th.hoer.q.map(x=>Object.assign(qFrom(x),{ctx:{kind:'hoer',t:th.hoer.t,A}})),...th.lese.q.map(x=>Object.assign(qFrom(x),{ctx:{kind:'lese',t:th.lese.t}}))];},
+ paper:th=>{const cs=[[isSent(th.adj[0][0].split(':')[0],th.adj[0][1]),pic(...th.adj[0])],[weh(...th.weh[0]),figure({pain:th.weh[0][0],pl:th.weh[0][1]})],[`Ich ziehe ${acc(...th.kleid[0])} an.`,pic(th.kleid[0].join(':'))],[isSent(th.adj[2][0].split(':')[0],th.adj[2][1]),pic(...th.adj[2])],[`Ich kann ${th.act[0]}.`,`<div class="scene">${ACT[th.act[0]]}</div>`]];
+  return {title:'Escucho y dibujo',need:'Una hoja dividida en 5 cuadros y colores. No mires la pantalla mientras escuchas.',
+  steps:['Un adulto toca el botón y la frase suena en alemán (o la lee en voz alta). Puedes oírla dos veces.','Dibuja en un cuadro lo que entendiste.','Toca «Ver el dibujo» y compara. Luego jueguen al revés: el adulto dice una frase sobre tu dibujo y tú respondes «richtig» o «falsch».'],
+  deck:{label:'Siguiente frase',reveal:'Ver el dibujo',audio:1,cards:cs.map(([s,p])=>({say:s,adult:s,hidHtml:p+`<p>${s}</p>`}))},
+  check:['Entendí 4 frases o más.','Dibujé los colores y los adjetivos correctos.','Jugué a richtig o falsch con mis dibujos.']};}},
+{id:'mail',name:'Die E-Mail',es:'Escribir un correo sobre mí',color:'#0aa3c2',
+ rule:'El correo empieza con <b>Hallo</b> y termina con <b>Tschüs</b> o <b>Liebe Grüße</b>. Los sustantivos van con mayúscula. El verbo va en la posición 2: <i>Heute <b>trage</b> ich …</i>',
+ rounds:th=>{const [n,c]=th.kleid[0],a=th.act[0];
+  return [{t:'mc',q:'¿Cómo empieza el correo?',opts:[{h:`Hallo ${th.pal},`},{h:`Tschüs ${th.pal},`},{h:'Gute Besserung,'}]},
+   ...pickN([['Ich ___ neun Jahre alt.','bin','heiße','komme'],['Ich ___ in Barranquilla.','wohne','heiße','bin alt'],['Ich komme ___ Kolumbien.','aus','in','an'],['Ich ___ Sofia. Ich bin acht Jahre alt.','heiße','wohne','komme']],3).map(x=>fill(x,'Completa la frase del correo.')),
+   {t:'mc',q:'¿Cuál frase está bien escrita?',opts:[`Heute trage ich ${acc(n,c)}.`,`Heute ich trage ${acc(n,c)}.`,`Heute trage ${acc(n,c)} ich.`].map(s=>({h:s})),why:'Si empiezas con Heute, el verbo va enseguida y luego ich.'},
+   {t:'mc',q:'¿Cuál frase está bien escrita?',opts:[`In der Pause kann ich ${a}.`,`In der Pause ich kann ${a}.`,`In der Pause kann ${a} ich.`].map(s=>({h:s})),why:'In der Pause + kann + ich … y el otro verbo al final.'},
+   {t:'pick',q:'Toca las palabras que deben empezar con mayúscula.',s:th.cap,why:'La primera palabra y todos los sustantivos van con mayúscula.'},
+   {t:'lines',q:'Toca las partes del correo en el orden correcto.',items:[`Hallo ${th.pal},`,'ich heiße Sofia. Ich bin neun Jahre alt.','Ich wohne in Barranquilla und ich komme aus Kolumbien.',`In der Pause kann ich ${a}.`,'Tschüs! Sofia']},
+   {t:'mc',q:'¿Cómo termina el correo?',opts:[{h:'Liebe Grüße'},{h:'Hallo'},{h:'Was ist los?'}]}];},
+ paper:th=>({title:'Mi correo con plantilla',need:'Cuaderno y lápiz.',
+  steps:[`Escríbele un correo a ${th.pal}. Copia la plantilla en tu cuaderno y completa los espacios con tus datos.`,'Describe dos prendas con su color. Usa «Heute trage ich …» o «Ich ziehe … an.»','Cuenta tus palabras: deben ser entre 30 y 40.'],
+  extra:`<div class="mailbox"><p>Hallo ${th.pal},</p><p>ich heiße ______. Ich bin ____ Jahre alt. Ich wohne in ______ und ich komme aus ______. In der Pause kann ich ______. Heute trage ich ______ und ______.</p><p>Tschüs! / Liebe Grüße</p></div>`,
+  check:['Escribí nombre, edad, dónde vivo y de dónde vengo.','Escribí qué puedo hacer en la pausa y dos prendas con color.','Los sustantivos tienen mayúscula y conté de 30 a 40 palabras.']})}
+];
+const RUBRIC=[['Escribí Hallo al principio y un saludo (Tschüs o Liebe Grüße) al final.',15,'mail'],['Escribí mi nombre, mi edad, dónde vivo y de dónde vengo.',25,'mail'],['Escribí qué puedo hacer en la pausa, con kann.',15,'kann'],['Describí dos prendas o más con su color.',15,'kleid'],['Los sustantivos empiezan con mayúscula (die Hose, die Pause, Kolumbien).',15,'mail'],['El verbo está en la posición 2: Ich wohne in … · In der Pause kann ich …',15,'kann']];
+
+/* ---------- Mapa ---------- */
+const MAX=RETOS.length*6+3;
+function total(){return Object.values(S.stars).reduce((a,b)=>a+b,0);}
+function home(){TH=null;
+ h(`<header class="hero">${avatarHTML('happy')}<div style="flex:1 1 260px">${playerName()?`<p class="hello">Hallo, ${playerName()}!</p>`:''}<h1>Misión <mark>Deutsch</mark></h1>
+ <p>Prepárate para el examen de alemán: escuchar, leer y escribir un correo. Cada reto tiene una misión en pantalla y otra en papel.</p></div>
+ <div class="score">${total()} / ${MAX} ★<small>${S.best?('Mejor Gran Reto: '+S.best+' / 100'):'estrellas ganadas'}</small></div></header>
+ <section class="sheet themes"><h3>Elige un escenario</h3><p class="need">Cada escenario cambia las frases, los dibujos, la historia para escuchar y el texto para leer. Cuando termines uno, cambia y repite.</p>
+ <div class="chips">${THEMES.map(t=>`<button class="chip th${S.theme===t.id?' sel':''}" data-t="${t.id}">${t.emoji} ${t.name}<small>${t.es}</small></button>`).join('')}<button class="chip th${THEMES.some(t=>t.id===S.theme)?'':' sel'}" data-t="azar">🎲 Sorpresa<small>Uno al azar</small></button></div></section>
+ <div class="stations">${RETOS.map((s,i)=>`<section class="sheet st" style="--c:${s.color}"><div class="num">${i+1}</div><div><h2>${s.name}</h2><p>${s.es}</p>
+ <div class="go"><button class="btn screen" data-s="${i}" data-m="screen">En pantalla<span class="s">${starStr(S.stars[s.id+'_s'])}</span></button>
+ <button class="btn paper" data-s="${i}" data-m="paper">En papel<span class="s">${starStr(S.stars[s.id+'_p'])}</span></button></div></div></section>`).join('')}
+ <section class="sheet st final"><div class="num">${RETOS.length+1}</div><div><h2>El Gran Reto</h2><p>Escribe en papel tu correo completo, de memoria y con reloj, como en el examen. Después un adulto lo revisa con la lista de control de la guía.</p>
+ <div class="go"><button class="btn" id="final">Empezar el reto<span class="s">${starStr(S.stars.final)}</span></button></div></div></section></div>
+ <footer class="foot">Desarrollado con ❤️ por el equipo de <a href="https://logru.co" target="_blank" rel="noopener">Logru.co</a></footer>`);
+ $$('[data-s]').forEach(b=>b.onclick=()=>{const st=RETOS[+b.dataset.s];b.dataset.m==='screen'?runScreen(st):runPaper(st);});
+ $('#final').onclick=runFinal;
+ $$('[data-t]').forEach(b=>b.onclick=()=>{S.theme=b.dataset.t;save();$$('[data-t]').forEach(x=>x.classList.toggle('sel',x===b));});
+}
+function shell(st,kind,prog,body,ctx){
+ h(`<div class="top"><button class="btn ghost" id="back">← Mapa</button><span class="pill ${kind}">${kind==='screen'?'En pantalla':'En papel'}</span>${TH?`<span class="pill theme">${TH.emoji} ${TH.name}</span>`:''}<span class="prog">${prog}</span></div>
+ ${ctx||''}<section class="sheet" style="border-left-color:${st.color}"><h2>${st.name}</h2>${body}<div id="fb"></div><div class="actions" id="act"></div></section>`);
+ $('#back').onclick=home;
+}
+function feedback(good,why,cb,say){
+ $('#fb').innerHTML=`<div class="fb ${good?'good':'bad'}">${good?one(['Richtig! ¡Muy bien!','Super!','Sehr gut!','Toll!']):'Casi. Mira la respuesta correcta en verde.'}${why?`<span>${why}</span>`:''}${say?`<span class="said">${say} ${spk(say)}</span>`:''}</div>`;
+ $('#act').innerHTML='<button class="btn" id="next">Siguiente →</button>';
+ $('#next').onclick=()=>cb(good);$('#next').focus();
+}
+
+/* ---------- Misiones en pantalla ---------- */
+function runScreen(st){
+ TH=pickTheme();const rounds=st.rounds(TH);let i=0,ok=0;
+ const next=()=>{if(i>=rounds.length)return done();const r=rounds[i];
+  R[r.t](st,r,`${i+1} / ${rounds.length}`,g=>{if(g)ok++;i++;next();});};
+ function done(){const p=ok/rounds.length,n=p>=.9?3:p>=.65?2:p>=.4?1:0;setStars(st.id+'_s',n);
+  shell(st,'screen','',`${avatarHTML(n?'happy':'think','big')}<p class="stars">${starStr(n)}</p><p class="q">Acertaste ${ok} de ${rounds.length} al primer intento.</p><p>${n===3?'Sehr gut! Ahora llévalo al papel.':'Puedes repetir la misión para ganar más estrellas.'} En el mapa puedes cambiar de escenario para practicar con otras frases.</p>`);
+  $('#act').innerHTML='<button class="btn paper" id="p">Ir a la misión en papel</button><button class="btn ghost" id="r">Repetir</button>';
+  $('#p').onclick=()=>runPaper(st,TH);$('#r').onclick=()=>runScreen(st);}
+ next();
+}
+function ctxHTML(c){if(!c)return '';
+ if(c.kind==='lese')return `<section class="sheet ctx"><h3>Leseverstehen · Lee el texto</h3><p class="read">${c.t}</p></section>`;
+ return `<section class="sheet ctx"><h3>Hörverstehen · Escucha la historia</h3><p class="need">Lee primero la pregunta y mira los dibujos. En el examen la historia suena dos veces.</p>
+ <div class="go"><button class="btn screen" id="play">▶ Escuchar <span id="pc"></span></button><button class="btn ghost" id="stop">■ Parar</button><button class="btn ghost" id="adult">No se oye: que la lea un adulto</button></div><p class="read" id="story" hidden>${c.t}</p></section>`;}
+function ctxInit(c){if(!c||c.kind!=='hoer')return;const A=c.A,pc=()=>{$('#pc').textContent=A.plays?`(${A.plays}.ª vez)`:'';};pc();
+ if(A.shown)$('#story').hidden=false;
+ $('#play').onclick=()=>{if(speak(c.t,.78)){A.plays++;pc();}else{A.shown=1;$('#story').hidden=false;}};
+ $('#stop').onclick=stopTalk;$('#adult').onclick=()=>{A.shown=1;$('#story').hidden=false;};}
+const R={
+ mc(st,r,prog,cb){
+  const idx=r.opts.map((o,k)=>k),ord=r.fixed?idx:shuffle(idx),right=r.right||0;
+  shell(st,'screen',prog,`${r.ctx?'':`<div class="rule">${st.rule}</div>`}<p class="q">${r.q}</p>${r.fig?`<div class="figbox">${figure(r.fig)}</div>`:''}${r.pic?`<div class="picbox">${r.pic}</div>`:''}
+  ${r.de?`<p class="de">${r.de} ${r.ctx&&r.ctx.kind==='hoer'?'':spk(r.de)}</p>`:''}${r.blank?`<p class="blank">${r.blank.replace('___','<u id="u"></u>')}</p>`:''}
+  <div class="opts${r.big?' big':''}">${ord.map(k=>`<button class="chip opt" data-k="${k}">${r.opts[k].h}</button>`).join('')}</div>`,ctxHTML(r.ctx));
+  ctxInit(r.ctx);
+  $$('.opt').forEach(c=>c.onclick=()=>{const good=+c.dataset.k===right;stopTalk();
+   $$('.opt').forEach(x=>{x.disabled=true;if(+x.dataset.k===right)x.classList.add('right');});
+   if(!good)c.classList.add('wrong');const u=$('#u');if(u){u.textContent=r.opts[right].h;u.className='fill';}
+   if(r.ctx&&r.ctx.kind==='hoer'&&!good){r.ctx.A.shown=1;$('#story').hidden=false;}
+   feedback(good,r.why||'',cb,r.sayAfter);});
+ },
+ tap(st,r,prog,cb){const P=BP[r.part],w=P.art+' '+r.part;
+  shell(st,'screen',prog,`<div class="rule">${st.rule}</div><p class="q">Toca el número correcto en la figura.</p><p class="de">Wo ist <b>${w}</b>? ${spk('Wo ist '+w+'?')}</p><div class="figbox">${figure({tap:1})}</div>`);
+  const go=d=>{if(app.dataset.lock)return;app.dataset.lock=1;const good=d.dataset.part===r.part;
+   $$('.dot').forEach(x=>{if(x.dataset.part===r.part)x.classList.add('right');});if(!good)d.classList.add('wrong');
+   feedback(good,`${w} = ${ES[r.part]} · plural: die ${P.pl}`,g=>{delete app.dataset.lock;cb(g);},w);};
+  delete app.dataset.lock;
+  $$('.dot').forEach(d=>{d.onclick=()=>go(d);d.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go(d);}};});
+ },
+ order(st,r,prog,cb){
+  let sh;do{sh=shuffle(r.tok.map((x,k)=>k));}while(sh.every((v,k)=>v===k));let seq=[];
+  shell(st,'screen',prog,`<div class="rule">${st.rule}</div><p class="q">${r.q}</p><div class="built" id="built"></div><div class="chips" id="bank">${sh.map(k=>`<button class="chip tok" data-k="${k}">${r.tok[k]}</button>`).join('')}</div>`);
+  const paint=()=>{$('#built').innerHTML=seq.length?seq.map(k=>`<span class="chip sel">${r.tok[k]}</span>`).join(''):'<span class="ph">Toca las palabras en orden</span>';$$('.tok').forEach(b=>b.disabled=seq.includes(+b.dataset.k));$('#chk').disabled=seq.length<r.tok.length;};
+  $('#act').innerHTML='<button class="btn" id="chk" disabled>Comprobar</button><button class="btn ghost" id="clr">Borrar</button>';
+  $$('.tok').forEach(b=>b.onclick=()=>{seq.push(+b.dataset.k);paint();});
+  $('#clr').onclick=()=>{seq=[];paint();};paint();
+  $('#chk').onclick=()=>{const good=seq.map(k=>r.tok[k]).join(' ')===r.tok.join(' ');const s=r.tok.join(' ');
+   $('#bank').innerHTML='';$('#built').innerHTML=r.tok.map(t=>`<span class="chip right">${t}</span>`).join('');feedback(good,good?'':'Así queda la frase en orden.',cb,s);};
+ },
+ pick(st,r,prog,cb){
+  const tk=r.s.split(' ').map(t=>({w:t.replace('*',''),ok:t[0]==='*'}));
+  shell(st,'screen',prog,`<div class="rule">${st.rule}</div><p class="q">${r.q}</p><div class="chips">${tk.map((t,k)=>`<button class="chip pk" data-k="${k}">${t.w}</button>`).join('')}</div>`);
+  $$('.pk').forEach(c=>c.onclick=()=>c.classList.toggle('sel'));
+  $('#act').innerHTML='<button class="btn" id="chk">Comprobar</button>';
+  $('#chk').onclick=()=>{let good=true;$$('.pk').forEach(c=>{const t=tk[+c.dataset.k],sel=c.classList.contains('sel');
+    if(sel!==t.ok)good=false;c.classList.remove('sel');c.disabled=true;
+    if(t.ok){c.classList.add('right');c.textContent=cap(t.w);}else if(sel)c.classList.add('wrong');});
+   feedback(good,r.why,cb);};
+ },
+ lines(st,r,prog,cb){
+  let sh;do{sh=shuffle(r.items.map((x,k)=>k));}while(sh.every((v,k)=>v===k));let seq=[];
+  shell(st,'screen',prog,`<div class="rule">${st.rule}</div><p class="q">${r.q}</p><div class="lines">${sh.map(k=>`<button class="line" data-k="${k}"><i></i><span>${r.items[k]}</span></button>`).join('')}</div>`);
+  const paint=()=>$$('.line').forEach(l=>{const p=seq.indexOf(+l.dataset.k);l.classList.toggle('sel',p>=0);l.querySelector('i').textContent=p>=0?p+1:'';});
+  $$('.line').forEach(l=>l.onclick=()=>{const k=+l.dataset.k;if(!seq.includes(k)){seq.push(k);paint();$('#chk').disabled=seq.length<r.items.length;}});
+  $('#act').innerHTML='<button class="btn" id="chk" disabled>Comprobar</button><button class="btn ghost" id="clr">Borrar el orden</button>';
+  $('#clr').onclick=()=>{seq=[];paint();$('#chk').disabled=true;};
+  $('#chk').onclick=()=>{const good=seq.every((v,k)=>v===k);
+   $('.lines').innerHTML=r.items.map((x,k)=>`<div class="line right"><i>${k+1}</i><span>${x}</span></div>`).join('');feedback(good,good?'':'Así queda el correo en orden.',cb);};
+ }
+};
+
+/* ---------- Reloj ---------- */
+function timerInit(id,getMin){
+ let left=0,run=null;const el=$('#'+id),b=$('#'+id+'b'),lab=b.textContent;
+ const show=()=>el.textContent=String(Math.floor(left/60)).padStart(2,'0')+':'+String(left%60).padStart(2,'0');
+ b.onclick=()=>{if(run){clearInterval(run);run=null;b.textContent='Continuar';return;}
+  if(left<=0)left=getMin()*60;b.textContent='Pausar';
+  run=every(()=>{left--;show();if(left<=0){clearInterval(run);run=null;el.textContent='¡Tiempo!';b.textContent=lab;}},1000);};
+ return {reset:()=>{if(run){clearInterval(run);run=null;}left=0;el.textContent=String(getMin()).padStart(2,'0')+':00';b.textContent=lab;}};
+}
+
+/* ---------- Misiones en papel ---------- */
+function deckInit(d){let i=-1;const box=$('#deck'),nx=$('#dnext');
+ const show=()=>{const c=d.cards[i];
+  box.innerHTML=`<p class="dprog">${i+1} / ${d.cards.length}</p>${c.html?`<div class="figbox small">${c.html}</div>`:''}${c.big?`<p class="dbig">${c.big}</p>`:''}${c.note?`<p class="need">${c.note}</p>`:''}
+  <div class="go" style="justify-content:center">${c.say?`<button class="btn screen" data-say="${c.say.replace(/"/g,'&quot;')}">🔊 Escuchar</button>`:''}${c.adult?'<button class="btn ghost" id="dad">Texto para el adulto</button>':''}${d.reveal?`<button class="btn ghost" id="drev">${d.reveal}</button>`:''}</div><div id="dhid" hidden>${c.hid?`<p class="dbig">${c.hid}</p>`:''}${c.hidHtml||''}</div><p class="dbig" id="dadt" hidden>${c.adult||''}</p>`;
+  if(d.reveal)$('#drev').onclick=()=>{$('#dhid').hidden=false;};if(c.adult)$('#dad').onclick=()=>{$('#dadt').hidden=false;};
+  if(c.say&&!d.audio)speak(c.say);
+  nx.textContent=i<d.cards.length-1?d.label:'Volver a empezar';};
+ nx.onclick=()=>{i=i<d.cards.length-1?i+1:0;show();};}
+function runPaper(st,th){
+ TH=th||pickTheme();const p=st.paper(TH);
+ shell(st,'paper','',`<h3 style="margin-top:6px">${p.title}</h3><div class="rule">${st.rule}</div><p class="need"><b>Necesitas:</b> ${p.need}</p>
+ <ol class="steps">${p.steps.map(s=>`<li>${s}</li>`).join('')}</ol>${p.extra||''}
+ ${p.deck?`<div class="deck"><div id="deck"><p class="need">Toca el botón para empezar.</p></div><button class="btn paper" id="dnext">Empezar</button></div>`:''}
+ <p class="q">Cuando termines, revisa con un adulto y marca lo que lograste.</p>
+ <div class="check">${p.check.map((c,k)=>`<label for="c${k}"><input type="checkbox" id="c${k}"><span>${c}</span></label>`).join('')}</div>`);
+ if(p.deck)deckInit(p.deck);
+ $('#act').innerHTML='<button class="btn paper" id="sv">Guardar mis estrellas</button>';
+ $('#sv').onclick=()=>{const n=$$('.check input:checked').length;setStars(st.id+'_p',n);
+  $('#fb').innerHTML=`<div class="fb good">Ganaste ${n} de 3 estrellas en papel. ${n<3?'Mejora tu hoja y vuelve a intentarlo cuando quieras.':'Super! ¡Misión completa!'}</div>`;
+  $('#act').innerHTML='<button class="btn" id="m">Volver al mapa</button>';$('#m').onclick=home;};
+}
+
+/* ---------- Gran Reto ---------- */
+function runFinal(){
+ const st={name:'El Gran Reto',color:'#1d1d28'};const vals={};let fives=0;TH=null;const th=pickTheme();
+ shell(st,'paper','',`<p class="need" style="margin-top:8px">Hazlo como en el examen: en una hoja, en silencio, de memoria y sin ayuda.</p>
+ <div class="block"><h3><em>1</em>Tu tarea</h3><div class="topic">Schreib eine E-Mail an ${th.pal}.</div><p class="need">Escríbele un correo a ${th.pal} en alemán, de 30 a 40 palabras, con esta información:</p>
+ <div class="chips info">${['Name','Alter','Wohnort','Herkunft','In der Pause','Kleidung'].map(x=>`<span class="chip">${x}</span>`).join('')}</div></div>
+ <div class="block"><h3><em>2</em>Escribe con reloj</h3>
+ <div class="timer"><span class="clock" id="ft">15:00</span><button class="btn" id="ftb">Iniciar reloj</button>
+ <label for="mins">Minutos <select id="mins"><option>10</option><option selected>15</option><option>20</option></select></label></div></div>
+ <div class="block"><h3><em>3</em>Cuenta tus palabras</h3><p class="need">Cuenta de 5 en 5 y toca un círculo por cada 5 palabras. El correo debe tener entre 30 y 40.</p>
+ <div class="tens">${[1,2,3,4,5,6,7,8,9,10].map(n=>`<button class="ten" data-n="${n}">${n*5}</button>`).join('')}</div><p class="q" id="wc"></p></div>
+ <div class="block rub"><h3><em>4</em>Revisión con un adulto</h3><p class="need">Es la lista de control de la guía. No hace falta saber alemán: comparen con el ejemplo. Sí vale todos los puntos, Casi vale la mitad.</p>
+ <details class="ej"><summary>Ver el correo de ejemplo de la guía</summary><div class="mailbox"><p>Hallo Anna,</p><p>ich heiße Sofia. Ich bin neun Jahre alt. Ich wohne in Barranquilla und ich komme aus Kolumbien. In der Pause kann ich Fußball spielen. Heute trage ich eine blaue Hose, ein weißes T-Shirt und weiße Schuhe.</p><p>Tschüs! Sofia</p></div></details>
+ ${RUBRIC.map((c,ci)=>`<div class="crit"><div>${c[0]} <small>${c[1]} pts</small></div>
+ <div class="tri" data-id="${ci}"><button data-v="1">Sí</button><button data-v="0.5">Casi</button><button data-v="0">Aún no</button></div></div>`).join('')}
+ <div id="res" style="margin-top:16px"></div></div>`);
+ const tm=timerInit('ft',()=>+$('#mins').value);$('#mins').onchange=()=>tm.reset();
+ $$('.ten').forEach(b=>b.onclick=()=>{const n=+b.dataset.n;fives=fives===n?n-1:n;$$('.ten').forEach(x=>x.classList.toggle('on',+x.dataset.n<=fives));const w=fives*5;
+  $('#wc').textContent=w<30?`Llevas unas ${w} palabras. Te faltan ${30-w} para llegar a 30.`:w<=40?`Sehr gut! Tienes unas ${w} palabras, justo lo que pide el examen.`:`Tienes unas ${w} palabras. Está bien, pero el examen pide de 30 a 40: revisa que no sobre nada.`;});
+ $$('.tri button').forEach(b=>b.onclick=()=>{const box=b.parentNode;[...box.children].forEach(x=>x.classList.toggle('on',x===b));vals[box.dataset.id]=+b.dataset.v;result();});
+ function result(){const left=RUBRIC.length-Object.keys(vals).length;
+  if(left){$('#res').innerHTML=`<p class="need">Faltan ${left} puntos por marcar.</p>`;return;}
+  let pts=0;const todo=new Set();RUBRIC.forEach((c,ci)=>{pts+=c[1]*vals[ci];if(vals[ci]<1)todo.add(c[2]);});
+  pts=Math.round(pts);const n=pts>=90?3:pts>=70?2:pts>=50?1:0;setStars('final',n);if(pts>S.best){S.best=pts;save();}
+  const names=[...todo].map(id=>RETOS.find(s=>s.id===id).name);
+  $('#res').innerHTML=`${avatarHTML(n?'happy':'think','big')}<p class="total">${pts} <small>/ 100</small> <span class="stars" style="font-size:2rem">${starStr(n)}</span></p>
+  ${names.length?`<p class="q" style="margin-top:8px">Para subir tu puntaje:</p><ul class="todo">${names.map(x=>`<li>Repite el reto <b>${x}</b>.</li>`).join('')}</ul>`:'<p class="q">Correo de 100 puntos. Viel Erfolg!</p>'}
+  <div class="actions"><button class="btn" id="m">Volver al mapa</button></div>`;
+  $('#m').onclick=home;}
+}
+home();
+
+</script>
+</body>
+</html>
