@@ -507,7 +507,8 @@ const RETOS=[
    fill([`${BP[w[3][0]].art==='die'?'Meine':'Mein'} ${w[3][0]} ___ weh.`,'tut','tun'],'¿tut o tun?'),
    {t:'mc',q:'¿mein o meine?',blank:`___ ${w[1][0]} tut weh.`,opts:[{h:BP[w[1][0]].art==='die'?'Meine':'Mein'},{h:BP[w[1][0]].art==='die'?'Mein':'Meine'}],why:`${BP[w[1][0]].art} ${w[1][0]} → ${BP[w[1][0]].art==='die'?'meine':'mein'}`},
    {t:'order',q:'Ordena la frase.',tok:weh(...x).replace('.','').split(' ').map((t,i,a)=>i===a.length-1?t+'.':t)},
-   {t:'mc',q:'Tu amigo dice esto. ¿Qué le respondes?',de:'Ich bin krank. '+weh(...y),opts:[{h:'Gute Besserung!'},{h:'Ich bin gesund.'},{h:'Was ist los?'}],why:'Gute Besserung! = ¡Que te mejores!'},
+   {t:'mc',q:'Tu amigo tiene mala cara y todavía no te ha dicho nada. ¿Qué le preguntas?',pic:'<div class="scene">🤒</div>',opts:[{h:'Was ist los?'},{h:'Ich bin gesund.'},{h:'Tschüs!'}],why:'Was ist los? = ¿Qué pasa? Se pregunta primero, cuando aún no sabes qué tiene.',sayAfter:'Was ist los?'},
+   {t:'mc',q:'Tu amigo ya te contó qué le duele. ¿Qué le deseas para despedirte?',de:weh(...y),opts:[{h:'Gute Besserung!'},{h:'Ich bin gesund.'},{h:weh(...x)}],why:'Gute Besserung! = ¡Que te mejores! Se dice al final.',sayAfter:'Gute Besserung!'},
    {t:'mc',q:'¿Qué significa?',de:'Ich bin gesund.',opts:[{h:'Estoy sano.'},{h:'Estoy enfermo.'},{h:'Me duele la cabeza.'}]}];},
  paper:th=>{const cs=[...th.weh,...pickN([['Kopf'],['Bauch'],['Fuß',1],['Hand'],['Knie'],['Nase']].filter(a=>!th.weh.some(b=>b[0]===a[0]&&!!b[1]===!!a[1])),2)];
   return {title:'Doktor-Spiel',need:'Un adulto o un hermano, cuaderno y lápiz. Si tienes una curita o una venda, ¡mejor!',
