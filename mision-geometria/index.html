@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Misión Geometría</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+/* Idea: un cuaderno cuadriculado de colegio. Hojas blancas con margen rojo, tinta azul, resaltador amarillo. */
+:root{
+  color-scheme: light;
+  --grid:#dfeaf7; --desk:#eef4fb; --sheet:#ffffff; --ink:#1b2a5c; --soft:#5a6790;
+  --margin:#ef5d6c; --hi:#ffe45c; --ok:#1e9e6a; --okbg:#dff6ea; --bad:#d8394a; --badbg:#fde4e6;
+  --screen:#2f6bff; --paper:#f08a1c;
+  --display:"Baloo 2","Trebuchet MS",sans-serif; --body:"Nunito","Segoe UI",sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:var(--body);color:var(--ink);font-size:18px;line-height:1.45;
+  background:var(--desk);
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+  background-size:24px 24px;min-height:100vh}
+#app{max-width:860px;margin:0 auto;padding:20px 16px 60px}
+h1,h2,h3{font-family:var(--display);line-height:1.1;margin:0;text-wrap:balance}
+h1{font-size:clamp(2.2rem,7vw,3.4rem);font-weight:800}
+h1 mark{background:var(--hi);color:inherit;padding:0 .15em;border-radius:6px}
+h2{font-size:1.7rem}
+h3{font-size:1.25rem}
+p{margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.hero{display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between;margin-bottom:18px}
+.hero p{color:var(--soft);max-width:34em;margin-top:6px}
+.hero .hello{font-family:var(--display);font-size:1.3rem;color:var(--ink);margin:0}
+.avwrap{width:84px;height:84px;border-radius:50%;overflow:hidden;flex:none;display:block;border:3px solid var(--ink);background:#fff}
+.avwrap.big{width:110px;height:110px;margin:6px 0}
+.avwrap.emo{display:grid;place-items:center;font-size:44px;line-height:1}
+.av{width:100%;height:100%;display:block}
+.score{background:var(--ink);color:#fff;border-radius:16px;padding:10px 18px;font-family:var(--display);font-size:1.4rem;white-space:nowrap}
+.score small{display:block;font-family:var(--body);font-size:.8rem;opacity:.85}
+.plan{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin-bottom:22px}
+.plan div{background:var(--hi);border-radius:12px;padding:10px 14px;font-size:.95rem}
+.plan b{font-family:var(--display);font-size:1.1rem;display:block}
+.sheet{background:var(--sheet);border-radius:14px;border-left:6px solid var(--margin);
+  box-shadow:0 3px 0 #c9d6ea,0 10px 24px rgba(27,42,92,.08);padding:20px 20px 22px 22px}
+.stations{display:grid;gap:14px}
+.st{display:grid;grid-template-columns:56px 1fr;gap:14px;align-items:start}
+.num{width:56px;height:56px;border-radius:50%;background:var(--c);color:#fff;font-family:var(--display);font-size:1.8rem;display:grid;place-items:center}
+.st p{color:var(--soft);font-size:.98rem;margin:4px 0 12px}
+.go{display:flex;flex-wrap:wrap;gap:10px}
+.btn{border:0;border-radius:12px;padding:10px 16px;font-weight:800;background:var(--ink);color:#fff;box-shadow:0 3px 0 rgba(0,0,0,.25)}
+.btn:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(0,0,0,.25)}
+.btn.screen{background:var(--screen)} .btn.paper{background:var(--paper)}
+.btn.ghost{background:#fff;color:var(--ink);border:2px solid var(--ink);box-shadow:none}
+.btn .s{margin-left:8px;letter-spacing:2px}
+.btn:disabled{opacity:.45;cursor:default}
+.final{border-left-color:var(--ink);background:var(--ink);color:#fff}
+.final p{color:#d5dcf5}
+.final .num{background:var(--hi);color:var(--ink)}
+.final .btn{background:var(--hi);color:var(--ink)}
+.top{display:flex;gap:10px;align-items:center;margin-bottom:14px;flex-wrap:wrap}
+.pill{border-radius:99px;padding:4px 14px;font-weight:800;color:#fff;font-size:.9rem}
+.pill.screen{background:var(--screen)} .pill.paper{background:var(--paper)} .pill.theme{background:var(--hi);color:var(--ink)}
+.themes{margin-bottom:14px;border-left-color:var(--hi)}
+.chip.th{font-size:1rem}
+.prog{margin-left:auto;font-weight:800;color:var(--soft);font-variant-numeric:tabular-nums}
+.rule{background:var(--hi);border-radius:10px;padding:8px 12px;margin:10px 0 16px;font-size:.98rem}
+.q{font-weight:800;margin:6px 0 14px}
+.scene{font-size:4.5rem;text-align:center;line-height:1.1;margin:4px 0 10px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:8px}
+.chip{background:#fff;border:2px solid #b9c6e4;border-radius:10px;padding:8px 12px;font-size:1.2rem;font-weight:700}
+.chip.sel{background:var(--hi);border-color:var(--ink)}
+.chip.right{background:var(--okbg);border-color:var(--ok);color:#0d5e3d}
+.chip.wrong{background:var(--badbg);border-color:var(--bad);color:var(--bad);text-decoration:line-through}
+.word{font-size:1.25rem;font-weight:700}
+.slot{width:34px;height:40px;border:2px dashed #9fb0d8;border-radius:8px;background:#fff;font-size:1.5rem;font-weight:800;line-height:1;padding:0}
+.slot.on{border-style:solid;border-color:var(--ink);background:var(--hi)}
+.slot.right{border-style:solid;border-color:var(--ok);background:var(--okbg)}
+.slot.wrong{border-style:solid;border-color:var(--bad);background:var(--badbg)}
+.blank{font-size:1.35rem;font-weight:700;margin-bottom:14px}
+.blank u{text-decoration:none;border-bottom:3px solid var(--ink);padding:0 22px;margin:0 4px}
+.blank u.fill{padding:0 6px;color:var(--ok)}
+.lines{display:grid;gap:8px;margin-bottom:10px}
+.line{display:grid;grid-template-columns:38px 1fr;gap:10px;align-items:center;text-align:left;background:#fff;border:2px solid #b9c6e4;border-radius:10px;padding:10px 12px;font-weight:700}
+.line i{font-style:normal;width:34px;height:34px;border-radius:50%;border:2px dashed #9fb0d8;display:grid;place-items:center;font-family:var(--display)}
+.line.sel i{background:var(--hi);border:2px solid var(--ink)}
+.line.right{border-color:var(--ok);background:var(--okbg)}
+.fb{border-radius:10px;padding:10px 14px;margin:10px 0;font-weight:700}
+.fb.good{background:var(--okbg);color:#0d5e3d} .fb.bad{background:var(--badbg);color:#8f1f2c}
+.fb span{display:block;font-weight:500;color:var(--ink);margin-top:2px}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.stars{font-size:3rem;letter-spacing:6px;color:var(--paper);font-family:var(--display)}
+ol.steps{margin:8px 0 16px;padding-left:1.3em;display:grid;gap:8px}
+.need{color:var(--soft);font-size:.98rem;margin:6px 0}
+.check{display:grid;gap:8px;margin:10px 0}
+.check label{display:grid;grid-template-columns:28px 1fr;gap:10px;align-items:start;background:#f5f8fd;border-radius:10px;padding:10px 12px;cursor:pointer}
+.check input{width:24px;height:24px;margin:2px 0 0;accent-color:var(--ok)}
+.timer{display:flex;gap:12px;align-items:center;flex-wrap:wrap;background:#f5f8fd;border-radius:12px;padding:10px 14px;margin:10px 0}
+.clock{font-family:var(--display);font-size:2.2rem;font-variant-numeric:tabular-nums;min-width:3.2em}
+.flash{min-height:110px;display:grid;place-items:center;text-align:center;background:#f5f8fd;border-radius:12px;padding:16px;font-size:1.4rem;font-weight:800;margin:10px 0}
+.flash.hidden{color:var(--soft);font-weight:700;font-size:1.1rem}
+.bar{height:8px;background:#dbe4f5;border-radius:9px;overflow:hidden}
+.bar b{display:block;height:100%;background:var(--screen);width:100%}
+.block{margin-top:22px;padding-top:18px;border-top:2px dashed #c9d6ea}
+.block h3 em{font-style:normal;background:var(--ink);color:#fff;border-radius:50%;width:1.6em;height:1.6em;display:inline-grid;place-items:center;margin-right:8px;font-size:1rem}
+.topic{font-family:var(--display);font-size:1.6rem;background:var(--hi);border-radius:12px;padding:12px 16px;margin:10px 0;min-height:2.6em}
+.tens{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.ten{width:52px;height:52px;border-radius:50%;border:2px dashed #9fb0d8;background:#fff;font-family:var(--display);font-size:1.1rem}
+.ten.on{background:var(--ok);border:2px solid var(--ok);color:#fff}
+.rub h4{font-family:var(--display);margin:16px 0 6px;font-size:1.15rem;display:flex;justify-content:space-between}
+.crit{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid #e3eaf6}
+.crit small{color:var(--soft);font-weight:800}
+.tri{display:flex;gap:4px}
+.tri button{border:2px solid #b9c6e4;background:#fff;border-radius:8px;padding:6px 10px;font-weight:800;font-size:.9rem}
+.tri button.on[data-v="1"]{background:var(--ok);border-color:var(--ok);color:#fff}
+.tri button.on[data-v="0.5"]{background:var(--hi);border-color:var(--ink)}
+.tri button.on[data-v="0"]{background:var(--bad);border-color:var(--bad);color:#fff}
+.total{font-family:var(--display);font-size:2.6rem}
+.total small{font-size:1.1rem;color:var(--soft)}
+ul.todo{margin:8px 0 0;padding-left:1.2em}
+.foot{text-align:center;margin-top:30px;font-size:.85rem;color:var(--soft)}
+.foot a{color:var(--screen);font-weight:800}
+@media(max-width:520px){.crit{grid-template-columns:1fr}.st{grid-template-columns:44px 1fr}.num{width:44px;height:44px;font-size:1.4rem}}
+@media(prefers-reduced-motion:no-preference){.chip,.btn,.slot{transition:transform .08s}}
+:root{--ink:#1d1d28;--soft:#5b6072;--margin:#d8394a;--hi:#ffd43b;--grid:#e6e3d8;--desk:#f6f3ea}
+.chip.th{font-size:1rem;text-align:left}.chip.th small{display:block;font-weight:500;color:var(--soft);font-size:.8rem}
+.spk{border:2px solid var(--ink);background:var(--hi);border-radius:50%;width:38px;height:38px;font-size:1rem;vertical-align:middle;padding:0}
+.de{font-size:1.4rem;font-weight:800;margin:4px 0 14px}
+.opts{display:grid;gap:8px;margin-bottom:8px}.opts .opt{text-align:left;font-size:1.15rem}
+.opts.big{grid-template-columns:repeat(auto-fit,minmax(120px,1fr))}.opts.big .opt{text-align:center;display:grid;justify-items:center;gap:2px}
+.chip.wrong span{text-decoration:line-through}
+.pic{width:100%;max-width:120px;height:auto;display:block}
+.picbox{display:flex;justify-content:center;margin:0 0 10px}.picbox .pic{max-width:150px}
+.bw{display:grid;justify-items:center;border:2px solid var(--ink);border-radius:10px;padding:6px 18px;background:#fff}.bw b{font-size:1.3rem;background:var(--hi);padding:0 8px;border-radius:6px}.bw small{color:var(--soft);font-weight:800}.bw span{font-size:1.1rem}.bw .pic>g{stroke:#8d97a8;stroke-dasharray:5 4}.bw{border-style:dashed}
+.figbox{display:flex;justify-content:center;margin:0 0 8px}.fig{width:100%;max-width:340px;height:auto}.figbox.small .fig{max-width:230px}.figbox.small .pic{max-width:140px}
+.dot{cursor:pointer}.dot circle{fill:var(--hi);stroke:var(--ink);stroke-width:2.5}.dot text{font:800 15px var(--body);fill:var(--ink);pointer-events:none}
+.dot:focus-visible circle{stroke-width:5}.dot.right circle{fill:var(--ok)}.dot.right text{fill:#fff}.dot.wrong circle{fill:var(--bad)}.dot.wrong text{fill:#fff}
+.dot[role="img"]{cursor:default}
+@media(prefers-reduced-motion:no-preference){.pain{animation:pulse 1.1s ease-in-out infinite}@keyframes pulse{50%{opacity:.45}}}
+.built{min-height:58px;border:2px dashed #9fa3b5;border-radius:12px;padding:8px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px;background:#fafafa}
+.ph{color:var(--soft)}
+.ctx{margin-bottom:14px;border-left-color:var(--hi)}.read{font-size:1.2rem;line-height:1.6;margin-top:8px;max-width:38em}
+.said{font-weight:800!important}
+.deck{background:#f6f3ea;border-radius:12px;padding:14px;text-align:center;margin:10px 0;display:grid;gap:10px;justify-items:center}
+#deck{width:100%}.dbig{font-family:var(--display);font-size:1.6rem;margin:6px 0}.dprog{color:var(--soft);font-weight:800}
+#dhid .pic{margin:8px auto 0;max-width:140px}#dhid .fig{max-width:220px;margin:0 auto;display:block}
+.mailbox{border:2px solid var(--ink);border-radius:12px;padding:12px 16px;background:#fff;display:grid;gap:8px;font-size:1.1rem;line-height:1.7;margin:8px 0}
+.info .chip{font-size:1rem;background:var(--hi);border-color:var(--ink)}
+.ej{margin:8px 0}.ej summary{cursor:pointer;font-weight:800}
+.hero p{max-width:36em}
+.geo{width:100%;height:auto;display:block}.geo.line{max-width:260px}.picbox .geo{max-width:230px}.picbox .geo.grid{max-width:300px}.picbox .geo.tapfig{max-width:340px}
+.opts.big .geo{max-width:150px}.geo.grid{background:#fff;border:2px solid var(--ink)}
+.lb{font:800 17px var(--body);fill:var(--ink)}
+.quote{font-size:1.25rem;font-weight:800;background:#fff;border:2px dashed #9fa3b5;border-radius:12px;padding:10px 14px;margin:0 0 14px}
+.q mark{background:var(--hi);padding:0 .25em;border-radius:6px}
+.el{cursor:pointer}.el[data-el="lado"]{stroke:#2f6bff;stroke-width:9;stroke-linecap:round;fill:none}.el[data-el="vertice"]{fill:var(--ink);stroke:#fff;stroke-width:3}.el[data-el="angulo"]{fill:#ff9db5;stroke:none}
+.el.right[data-el="lado"]{stroke:var(--ok)}.el.right[data-el="vertice"],.el.right[data-el="angulo"]{fill:var(--ok)}.el.wrong[data-el="lado"]{stroke:var(--bad);stroke-dasharray:6 6}.el.wrong[data-el="vertice"],.el.wrong[data-el="angulo"]{fill:var(--bad)}
+.paint{display:grid;gap:0;max-width:330px;margin:0 auto 8px;border:2px solid var(--ink);background:#fff}
+.cell{aspect-ratio:1;border:1px solid #9aa3b5;background:#fff;padding:0;border-radius:0}.cell.on{background:#7cc4ff}.cell:focus-visible{outline-offset:-3px}
+.total{font-family:var(--display);font-size:2.6rem}.total small{font-size:1.1rem;color:var(--soft)}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script>
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const app=$('#app');
+let S={stars:{},best:0};
+try{const r=localStorage.getItem('mision-geometria');if(r)S=Object.assign(S,JSON.parse(r));}catch(e){}
+const save=()=>{try{localStorage.setItem('mision-geometria',JSON.stringify(S));}catch(e){}};
+const setStars=(k,n)=>{if((S.stars[k]||0)<n){S.stars[k]=n;save();}};
+const starStr=n=>'★'.repeat(n||0)+'☆'.repeat(3-(n||0));
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+const pickN=(a,n)=>shuffle(a).slice(0,n);
+const one=a=>a[Math.floor(Math.random()*a.length)];
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+function h(html){app.innerHTML=html;window.scrollTo(0,0);}
+
+/* ---------- Avatar heredado de los otros juegos de Chispas ---------- */
+const DEF = { print: 'nada', pet: 'nada', mouth: 'sonrisa', cheekShape: 'redondas', cheekColor: '#ff7f96', shadow: 'nada', gems: 'nada', gemColor: '#ffffff' };
+let avN = 0, profile = null, mine = null;
+try { profile = JSON.parse(localStorage.getItem('repaso-perfil')); } catch (e) {}
+try { mine = JSON.parse(localStorage.getItem('english-cup-perfil')); } catch (e) {}
+function avatarSVG(p, mood, vb) {
+  if (!p) return '';
+  p = { ...DEF, ...p };
+  const H = p.hair, S = p.skin, id = 'avc' + (++avN), hs = p.hairStyle;
+  let s = `<svg viewBox="${vb || '0 0 120 120'}" preserveAspectRatio="xMidYMid slice" class="av" aria-hidden="true"><defs><clipPath id="${id}"><circle cx="60" cy="60" r="60"/></clipPath></defs><g clip-path="url(#${id})">`;
+  s += `<rect width="120" height="120" fill="${p.bg}"/>`;
+  if (hs === 'larga') s += `<path d="M27 60 Q25 22 60 22 Q95 22 93 60 L97 104 Q60 112 23 104Z" fill="${H}"/>`;
+  if (hs === 'coletas') s += `<circle cx="23" cy="64" r="14" fill="${H}"/><circle cx="97" cy="64" r="14" fill="${H}"/><circle cx="31" cy="56" r="4" fill="${p.shirt}"/><circle cx="89" cy="56" r="4" fill="${p.shirt}"/>`;
+  if (hs === 'moño') s += `<circle cx="60" cy="22" r="14" fill="${H}"/>`;
+  if (hs === 'rizos') s += [[32, 40], [44, 27], [60, 23], [76, 27], [88, 40], [29, 57], [91, 57], [31, 72], [89, 72]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="13" fill="${H}"/>`).join('');
+  if (hs === 'afro') s += `<circle cx="60" cy="50" r="42" fill="${H}"/>`;
+  if (hs === 'ondas') s += `<path d="M27 60 Q25 22 60 22 Q95 22 93 60 Q101 72 94 84 Q101 96 93 110 L27 110 Q19 96 26 84 Q19 72 27 60Z" fill="${H}"/>`;
+  if (hs === 'flequillo') s += `<path d="M25 62 Q23 21 60 21 Q97 21 95 62 L95 84 Q60 90 25 84Z" fill="${H}"/>`;
+  if (hs === 'cola') s += `<path d="M84 36 Q112 46 104 92 Q98 72 86 60Z" fill="${H}"/><circle cx="88" cy="42" r="4.5" fill="${p.shirt}"/>`;
+  if (hs === 'trenza') s += [[30, 72], [27, 84], [30, 96], [27, 108]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="7.5" fill="${H}"/>`).join('') + `<circle cx="27" cy="116" r="3.5" fill="${p.shirt}"/>`;
+  if (hs === 'chonguitos') s += `<circle cx="35" cy="30" r="13" fill="${H}"/><circle cx="85" cy="30" r="13" fill="${H}"/>`;
+  if (hs === 'melena') s += `<path d="M27 60 Q25 22 60 22 Q95 22 93 60 L95 82 Q86 90 82 74 L38 74 Q34 90 25 82Z" fill="${H}"/>`;
+  if (hs === 'dos trenzas') s += [[31, 70], [28, 81], [31, 92], [28, 103], [89, 70], [92, 81], [89, 92], [92, 103]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="7" fill="${H}"/>`).join('') + `<circle cx="28" cy="111" r="3.5" fill="${p.shirt}"/><circle cx="92" cy="111" r="3.5" fill="${p.shirt}"/>`;
+  if (hs === 'cola alta') s += `<path d="M52 26 Q44 4 60 2 Q80 2 84 22 Q88 36 80 44 Q78 26 68 22Z" fill="${H}"/><circle cx="60" cy="24" r="4.5" fill="${p.shirt}"/>`;
+  s += `<path d="M16 120 Q18 92 60 92 Q102 92 104 120Z" fill="${p.shirt}"/>`;
+  if (p.print !== 'nada') s += `<text x="60" y="116" text-anchor="middle" font-size="14">${p.print}</text>`;
+  s += `<rect x="52" y="78" width="16" height="16" fill="${S}"/>`;
+  s += `<circle cx="31" cy="60" r="5" fill="${S}"/><circle cx="89" cy="60" r="5" fill="${S}"/><circle cx="60" cy="58" r="29" fill="${S}"/>`;
+  if (hs === 'corta' || hs === 'larga') s += `<path d="M30 56 Q28 26 60 26 Q92 26 90 56 Q86 42 72 38 Q60 46 44 40 Q34 44 30 56Z" fill="${H}"/>`;
+  if (['coletas', 'moño', 'cola', 'trenza', 'chonguitos', 'dos trenzas', 'cola alta'].includes(hs)) s += `<path d="M31 52 Q32 27 60 27 Q88 27 89 52 Q75 36 60 36 Q45 36 31 52Z" fill="${H}"/>`;
+  if (hs === 'rizos' || hs === 'afro') s += [[40, 36, 10], [52, 31, 10], [67, 31, 10], [80, 36, 10], [34, 46, 8], [86, 46, 8]].map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${H}"/>`).join('');
+  if (hs === 'ondas') s += `<path d="M30 60 Q27 25 60 25 Q93 25 90 60 Q88 40 70 33 Q48 34 30 60Z" fill="${H}"/>`;
+  if (hs === 'flequillo') s += `<path d="M30 52 Q30 25 60 25 Q90 25 90 52Z" fill="${H}"/>`;
+  if (hs === 'degradado') s += `<path d="M31 50 Q31 28 60 28 Q89 28 89 50 Q76 38 60 38 Q44 38 31 50Z" fill="${H}" opacity=".4"/><path d="M36 41 Q37 21 60 21 Q83 21 84 41 Q72 34 60 34 Q48 34 36 41Z" fill="${H}"/>`;
+  if (hs === 'mohicano') s += `<path d="M31 50 Q31 29 60 29 Q89 29 89 50 Q76 39 60 39 Q44 39 31 50Z" fill="${H}" opacity=".3"/><path d="M51 42 Q47 14 60 6 Q73 14 69 42 Q60 37 51 42Z" fill="${H}"/>`;
+  if (hs === 'tazón') s += `<path d="M29 59 Q25 23 60 23 Q95 23 91 59 Q90 49 87 49 L33 49 Q30 49 29 59Z" fill="${H}"/>`;
+  if (hs === 'cortina') s += `<path d="M29 61 Q26 23 60 25 Q94 23 91 61 Q87 42 60 31 Q33 42 29 61Z" fill="${H}"/>`;
+  if (hs === 'rizos cortos') s += [[38, 37, 9], [48, 30, 9], [60, 27, 9], [72, 30, 9], [82, 37, 9], [33, 47, 7], [87, 47, 7]].map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${H}"/>`).join('');
+  if (hs === 'melena') s += `<path d="M30 58 Q26 26 58 24 Q93 23 90 58 Q89 44 80 37 Q58 45 39 33 Q32 44 30 58Z" fill="${H}"/>`;
+  if (hs === 'rapado') s += `<path d="M31 50 Q31 28 60 28 Q89 28 89 50 Q76 38 60 38 Q44 38 31 50Z" fill="${H}" opacity=".9"/>`;
+  if (hs === 'de lado') s += `<path d="M30 57 Q26 26 58 24 Q93 23 90 57 Q89 44 80 37 Q58 45 39 33 Q32 44 30 57Z" fill="${H}"/>`;
+  if (hs === 'copete') s += `<path d="M30 55 Q27 30 46 24 Q52 12 72 16 Q92 22 90 55 Q86 41 72 39 Q54 44 42 37 Q33 44 30 55Z" fill="${H}"/>`;
+  if (hs === 'puntas') s += `<path d="M30 55 L32 31 L40 39 L44 21 L52 34 L60 16 L68 34 L76 21 L80 39 L88 31 L90 55 Q76 40 60 40 Q44 40 30 55Z" fill="${H}" stroke="${H}" stroke-width="2" stroke-linejoin="round"/>`;
+  if (p.shadow !== 'nada') s += `<ellipse cx="49" cy="54.5" rx="7.5" ry="4.5" fill="${p.shadow}" opacity=".55"/><ellipse cx="71" cy="54.5" rx="7.5" ry="4.5" fill="${p.shadow}" opacity=".55"/>`;
+  const star5 = (x, y, r) => { let d = ''; for (let i = 0; i < 10; i++) { const a = Math.PI / 5 * i - Math.PI / 2, rr = i % 2 ? r * .45 : r; d += (i ? 'L' : 'M') + (x + rr * Math.cos(a)).toFixed(1) + ' ' + (y + rr * Math.sin(a)).toFixed(1); } return d + 'Z'; };
+  const eyeHeart = (x, y) => `<path d="M${x} ${y + 5} C${x - 8} ${y - 1} ${x - 4} ${y - 7} ${x} ${y - 3} C${x + 4} ${y - 7} ${x + 8} ${y - 1} ${x} ${y + 5}Z" fill="#e0245e"/>`;
+  if (p.eyes === 'estrellas') s += `<path d="${star5(49, 58, 6.5)}" fill="#f5b301" stroke="#2b2b2b" stroke-width="1" stroke-linejoin="round"/><path d="${star5(71, 58, 6.5)}" fill="#f5b301" stroke="#2b2b2b" stroke-width="1" stroke-linejoin="round"/>`;
+  else if (p.eyes === 'corazones') s += eyeHeart(49, 58) + eyeHeart(71, 58);
+  else if (p.eyes === 'dormilón') s += `<path d="M44 57 Q49 62 54 57 M66 57 Q71 62 76 57" stroke="#2b2b2b" stroke-width="3" fill="none" stroke-linecap="round"/><text x="81" y="47" font-size="10" font-weight="700" fill="#2b2b2b">z</text><text x="88" y="40" font-size="7" font-weight="700" fill="#2b2b2b">z</text>`;
+  else if (p.eyes === 'guiño') s += `<circle cx="49" cy="58" r="3.8" fill="#2b2b2b"/><circle cx="50.2" cy="56.8" r="1.2" fill="#fff"/><path d="M66 58 Q71 62 76 58" stroke="#2b2b2b" stroke-width="3" fill="none" stroke-linecap="round"/>`;
+  else if (p.eyes === 'grandes') s += `<ellipse cx="49" cy="57" rx="6" ry="7" fill="#fff" stroke="#2b2b2b" stroke-width="1.5"/><ellipse cx="71" cy="57" rx="6" ry="7" fill="#fff" stroke="#2b2b2b" stroke-width="1.5"/><circle cx="50" cy="58" r="3.6" fill="#2b2b2b"/><circle cx="72" cy="58" r="3.6" fill="#2b2b2b"/><circle cx="51.3" cy="56.6" r="1.2" fill="#fff"/><circle cx="73.3" cy="56.6" r="1.2" fill="#fff"/>`;
+  else if (p.eyes === 'felices') s += `<path d="M44 59 Q49 53 54 59 M66 59 Q71 53 76 59" stroke="#2b2b2b" stroke-width="3" fill="none" stroke-linecap="round"/>`;
+  else s += `<circle cx="49" cy="58" r="3.8" fill="#2b2b2b"/><circle cx="71" cy="58" r="3.8" fill="#2b2b2b"/><circle cx="50.2" cy="56.8" r="1.2" fill="#fff"/><circle cx="72.2" cy="56.8" r="1.2" fill="#fff"/>`;
+  if (p.eyes === 'pestañas') s += `<path d="M44 54 L41 51 M46.5 52.5 L45 49 M76 54 L79 51 M73.5 52.5 L75 49" stroke="#2b2b2b" stroke-width="2" stroke-linecap="round"/>`;
+  const cc = p.cheekColor, csh = p.cheekShape;
+  const heart = (x, y) => `<path d="M${x} ${y + 4} C${x - 7} ${y - 1} ${x - 4} ${y - 7} ${x} ${y - 3} C${x + 4} ${y - 7} ${x + 7} ${y - 1} ${x} ${y + 4}Z" fill="${cc}" opacity=".7"/>`;
+  if (csh === 'redondas') s += `<circle cx="43" cy="68" r="5" fill="${cc}" opacity=".45"/><circle cx="77" cy="68" r="5" fill="${cc}" opacity=".45"/>`;
+  else if (csh === 'óvalo') s += `<ellipse cx="42" cy="68" rx="7.5" ry="4" fill="${cc}" opacity=".45"/><ellipse cx="78" cy="68" rx="7.5" ry="4" fill="${cc}" opacity=".45"/>`;
+  else if (csh === 'corazones') s += heart(43, 68) + heart(77, 68);
+  else if (csh === 'rayitas') s += `<g stroke="${cc}" stroke-width="1.8" stroke-linecap="round" opacity=".85">` + [37, 41, 45].map(x => `<path d="M${x} 70 L${x + 3} 66"/>`).join('') + [72, 76, 80].map(x => `<path d="M${x} 66 L${x + 3} 70"/>`).join('') + `</g>`;
+  const L = '#7a2633', ln = d => `<path d="${d}" stroke="${L}" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;
+  const MOUTHS = {
+    sonrisa: ln('M52 70 Q60 77 68 70'),
+    sonrisota: `<path d="M49 67 Q60 83 71 67Z" fill="${L}"/><path d="M53 70 Q60 75 67 70" stroke="#fff" stroke-width="2" fill="none"/>`,
+    dientes: `<path d="M50 68 Q60 80 70 68Z" fill="${L}"/><path d="M51.5 69 L68.5 69 Q66 72.5 60 72.5 Q54 72.5 51.5 69Z" fill="#fff"/>`,
+    lengua: `<path d="M50 68 Q60 79 70 68Z" fill="${L}"/><path d="M57 72 Q57 80 62 80 Q67 80 67 72Z" fill="#ff7f96" stroke="${L}" stroke-width="1.2"/><path d="M62 73 L62 77" stroke="#e0577c" stroke-width="1.2"/>`,
+    gatito: ln('M52 70 Q56 74.5 60 70 Q64 74.5 68 70'),
+    beso: `<path d="M57.5 67.5 Q62 69.5 59 71 Q62.5 72.5 57.5 75" stroke="${L}" stroke-width="2.6" fill="none" stroke-linecap="round"/><path d="M73 75 C69.5 72.5 70.5 69 73 71 C75.5 69 76.5 72.5 73 75Z" fill="#ff4f81"/>`,
+    'tímida': ln('M55 71 Q61 74.5 66 70'),
+    sorpresa: `<ellipse cx="60" cy="72" rx="4" ry="4.5" fill="${L}"/>`,
+    seria: ln('M53 71 L67 71'),
+    triste: ln('M52 74 Q60 68 68 74'),
+    colmillos: ln('M52 70 Q60 77 68 70') + `<path d="M54.5 72.3L56.5 77.5L58.8 73.8ZM61.2 73.8L63.5 77.5L65.5 72.3Z" fill="#fff" stroke="${L}" stroke-width=".7" stroke-linejoin="round"/>`,
+    bigote: `<path d="M60 67.5 Q53 62 45 67 Q52 72 60 69 Q68 72 75 67 Q67 62 60 67.5Z" fill="#4a2d1a"/>` + ln('M55 74 Q60 77.5 65 74'),
+    chicle: `<circle cx="62" cy="75" r="8.5" fill="#ff8fc0" stroke="#e0577c" stroke-width="1"/><circle cx="59" cy="72" r="2.2" fill="#fff" opacity=".85"/>`
+  };
+  s += MOUTHS[mood === 'happy' ? 'sonrisota' : mood === 'think' ? 'sorpresa' : p.mouth] || MOUTHS.sonrisa;
+  const gc = p.gemColor;
+  const pearl = (x, y, r) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${gc}" stroke="rgba(0,0,0,.28)" stroke-width=".6"/><circle cx="${x - r * .35}" cy="${y - r * .35}" r="${r * .35}" fill="#fff" opacity=".9"/>`;
+  const spark = (x, y, r) => `<path d="M${x} ${y - r} Q${x} ${y} ${x + r} ${y} Q${x} ${y} ${x} ${y + r} Q${x} ${y} ${x - r} ${y} Q${x} ${y} ${x} ${y - r}Z" fill="${gc}" stroke="rgba(0,0,0,.3)" stroke-width=".6"/>`;
+  if (p.gems === 'ojos') s += [[42, 63], [45.5, 65.5], [49.5, 66.5], [78, 63], [74.5, 65.5], [70.5, 66.5]].map(([x, y]) => pearl(x, y, 1.8)).join('');
+  if (p.gems === 'frente') s += [[50, 46], [55, 44], [60, 43], [65, 44], [70, 46]].map(([x, y], i) => pearl(x, y, i === 2 ? 2.6 : 2)).join('');
+  if (p.gems === 'mejillas') s += [[36, 65], [37.5, 70.5], [84, 65], [82.5, 70.5]].map(([x, y]) => pearl(x, y, 2)).join('');
+  if (p.gems === 'estrellas') s += spark(38, 51, 4) + spark(82, 51, 4) + spark(84, 66, 3);
+  if (p.gems === 'corazón') s += `<path d="M76 70 C71 66.5 73 62 76 64.5 C79 62 81 66.5 76 70Z" fill="${gc}" stroke="rgba(0,0,0,.3)" stroke-width=".6"/>`;
+  if (p.acc === 'gafas') s += `<g stroke="#2f3542" stroke-width="2.6" fill="#fff" fill-opacity=".18"><circle cx="49" cy="58" r="8.5"/><circle cx="71" cy="58" r="8.5"/><path d="M57.5 58 L62.5 58" fill="none"/></g>`;
+  if (p.acc === 'lazo') s += `<path d="M84 32 L71 23 L72 41Z M84 32 L97 23 L96 41Z" fill="#ff4f81"/><circle cx="84" cy="32" r="4.5" fill="#d6265a"/>`;
+  if (p.acc === 'corona') s += `<path d="M41 30 L45 14 L53 24 L60 9 L67 24 L75 14 L79 30Z" fill="#f5c400" stroke="#c99a00" stroke-width="2" stroke-linejoin="round"/>`;
+  if (p.acc === 'flor') s += [[84, 26], [91, 31], [88, 39], [80, 39], [77, 31]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="5.5" fill="#fff" stroke="#f2a7c0"/>`).join('') + `<circle cx="84" cy="33" r="4" fill="#f5b301"/>`;
+  if (p.acc === 'estrella') s += `<polygon points="86,20 89,28 97,28 91,33 93,41 86,36 79,41 81,33 75,28 83,28" fill="#f5c400" stroke="#c99a00" stroke-width="1.5" stroke-linejoin="round"/>`;
+  if (p.acc === 'diadema') s += `<path d="M31 46 Q32 22 60 22 Q88 22 89 46" stroke="#ff4f81" stroke-width="6" fill="none" stroke-linecap="round"/><circle cx="60" cy="22" r="4" fill="#fff"/>`;
+  if (p.acc === 'mariposa') s += `<g transform="translate(85 32)"><ellipse cx="-6" cy="-4" rx="7" ry="6" fill="#8a3fc7"/><ellipse cx="6" cy="-4" rx="7" ry="6" fill="#8a3fc7"/><ellipse cx="-5" cy="5" rx="5" ry="4" fill="#b77ee0"/><ellipse cx="5" cy="5" rx="5" ry="4" fill="#b77ee0"/><rect x="-1.5" y="-8" width="3" height="16" rx="1.5" fill="#2f3542"/></g>`;
+  if (p.acc === 'arcoíris') s += `<g fill="none" stroke-width="3.5" stroke-linecap="round"><path d="M73 38 A11 11 0 0 1 95 38" stroke="#e84a4a"/><path d="M76.5 38 A7.5 7.5 0 0 1 91.5 38" stroke="#f5c400"/><path d="M80 38 A4 4 0 0 1 88 38" stroke="#2f7fe0"/></g>`;
+  if (p.acc === 'nota') s += `<g fill="#2f3542"><ellipse cx="88" cy="40" rx="5.5" ry="4.2"/><rect x="91.5" y="18" width="2.6" height="22"/><path d="M94 18 Q103 22 101 31 Q99 25 94 25Z"/></g>`;
+  if (p.acc === 'audífonos') s += `<path d="M28 60 Q26 17 60 17 Q94 17 92 60" stroke="#2f3542" stroke-width="6" fill="none"/><rect x="22" y="51" width="13" height="21" rx="5" fill="#ff4f81"/><rect x="85" y="51" width="13" height="21" rx="5" fill="#ff4f81"/>`;
+  if (p.acc === 'gorro') s += `<path d="M29 50 Q29 14 60 14 Q91 14 91 50Z" fill="#ff8a3d"/><rect x="27" y="44" width="66" height="10" rx="5" fill="#e06a1f"/><circle cx="60" cy="12" r="7" fill="#fff"/>`;
+  if (p.acc === 'gafas de sol') s += `<rect x="38" y="52" width="20" height="12" rx="5" fill="#1d2330"/><rect x="62" y="52" width="20" height="12" rx="5" fill="#1d2330"/><path d="M58 56H62M38 56L31 54M82 56L89 54" stroke="#1d2330" stroke-width="2.5" fill="none"/><path d="M42 55L47 55M66 55L71 55" stroke="#fff" stroke-width="1.5" opacity=".6"/>`;
+  if (p.acc === 'antifaz') s += `<path d="M35 52 Q48 45 60 52 Q72 45 85 52 Q87 63 76 66 Q66 67 60 60 Q54 67 44 66 Q33 63 35 52Z" fill="#d42a3a"/><ellipse cx="49" cy="58" rx="5.5" ry="4.5" fill="#fff"/><ellipse cx="71" cy="58" rx="5.5" ry="4.5" fill="#fff"/><circle cx="49" cy="58" r="2.6" fill="#2b2b2b"/><circle cx="71" cy="58" r="2.6" fill="#2b2b2b"/>`;
+  if (p.acc === 'cinta') s += `<path d="M31 43 Q60 33 89 43 L89 50 Q60 40 31 50Z" fill="#e2432a"/><path d="M88 45 L101 40 L98 49 L104 56 L91 51Z" fill="#c2321c"/>`;
+  if (p.acc === 'gorra atrás') s += `<path d="M30 45 Q30 15 60 15 Q90 15 90 45Z" fill="#11877b"/><path d="M31 40 Q19 39 14 47 Q24 50 33 46Z" fill="#0b5f57"/><path d="M47 45 Q60 36 73 45" stroke="#0b5f57" stroke-width="3" fill="none"/>`;
+  if (p.acc === 'pirata') s += `<path d="M22 41 Q40 31 43 15 Q60 5 77 15 Q80 31 98 41 Q60 30 22 41Z" fill="#1d2330"/><circle cx="60" cy="22" r="5.5" fill="#fff"/><circle cx="58" cy="21" r="1.3" fill="#1d2330"/><circle cx="62" cy="21" r="1.3" fill="#1d2330"/><path d="M53 30L67 34M67 30L53 34" stroke="#fff" stroke-width="2" stroke-linecap="round"/>`;
+  if (p.acc === 'dino') s += `<path d="M47 17L51 5L57 15ZM56 14L61 1L67 14ZM66 15L72 5L76 18Z" fill="#f0a202"/><path d="M29 49 Q27 14 60 14 Q93 14 91 49 Q77 35 60 35 Q43 35 29 49Z" fill="#3aa655"/><circle cx="45" cy="26" r="4.5" fill="#fff"/><circle cx="75" cy="26" r="4.5" fill="#fff"/><circle cx="45" cy="26.5" r="2" fill="#2b2b2b"/><circle cx="75" cy="26.5" r="2" fill="#2b2b2b"/>`;
+  if (p.acc === 'gorra') s += `<path d="M30 45 Q30 15 60 15 Q90 15 90 45Z" fill="#2f6fd6"/><path d="M56 38 Q92 34 106 47 Q90 52 56 47Z" fill="#1f4f9e"/><circle cx="60" cy="16" r="3" fill="#1f4f9e"/>`;
+  if (p.acc === 'rayo') s += `<polygon points="90,14 77,33 85,33 79,48 96,27 87,27" fill="#f5c400" stroke="#c99a00" stroke-width="1.5" stroke-linejoin="round"/>`;
+  if (p.acc === 'balón') s += `<circle cx="88" cy="30" r="10" fill="#fff" stroke="#2f3542" stroke-width="2"/><polygon points="88,25 92.5,28.5 90.8,33.5 85.2,33.5 83.5,28.5" fill="#2f3542"/><path d="M88 25V20M92.5 28.5L97 27M90.8 33.5L93.5 38M85.2 33.5L82.5 38M83.5 28.5L79 27" stroke="#2f3542" stroke-width="1.5"/>`;
+  if (p.acc === 'orejas de gato') s += `<path d="M34 36L35 14L52 26Z" fill="${H}"/><path d="M86 36L85 14L68 26Z" fill="${H}"/><path d="M38 31L38.5 20L47 26.5Z" fill="#ff9ec4"/><path d="M82 31L81.5 20L73 26.5Z" fill="#ff9ec4"/>`;
+  if (p.acc === 'orejas de conejo') s += `<ellipse cx="46" cy="14" rx="7" ry="17" fill="#fff" stroke="#d9c6cf" transform="rotate(-10 46 14)"/><ellipse cx="74" cy="14" rx="7" ry="17" fill="#fff" stroke="#d9c6cf" transform="rotate(10 74 14)"/><ellipse cx="46" cy="15" rx="3" ry="11" fill="#ff9ec4" transform="rotate(-10 46 15)"/><ellipse cx="74" cy="15" rx="3" ry="11" fill="#ff9ec4" transform="rotate(10 74 15)"/>`;
+  if (p.acc === 'unicornio') s += `<path d="M60 1L53 28L67 28Z" fill="#f5c400" stroke="#c99a00" stroke-width="1.5" stroke-linejoin="round"/><path d="M56.5 14L64 11M55 21L66 17" stroke="#c99a00" stroke-width="1.5"/>`;
+  if (p.acc === 'tiara') s += `<path d="M40 34 Q44 22 52 28 Q56 16 60 14 Q64 16 68 28 Q76 22 80 34" stroke="#c9ccd6" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="60" cy="21" r="3.5" fill="#ff4f81"/><circle cx="48" cy="29" r="2" fill="#7ad3ff"/><circle cx="72" cy="29" r="2" fill="#7ad3ff"/>`;
+  if (p.acc === 'mago') s += `<path d="M60 -6L38 33L82 33Z" fill="#5a2482"/><ellipse cx="60" cy="33" rx="31" ry="6.5" fill="#43186b"/><path d="${star5(58, 17, 5)}" fill="#f5c400"/><circle cx="67" cy="26" r="1.6" fill="#f5c400"/><circle cx="52" cy="27" r="1.3" fill="#f5c400"/>`;
+  if (p.acc === 'casco espacial') s += `<circle cx="60" cy="56" r="41" fill="#a9d4ff" fill-opacity=".22" stroke="#e8eef5" stroke-width="5"/><path d="M30 38 Q40 22 56 19" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" opacity=".8"/><rect x="50" y="94" width="20" height="6" rx="3" fill="#c9ccd6"/>`;
+  if (p.acc === 'pecas') s += [[41, 64], [45, 67], [40, 69], [79, 64], [75, 67], [80, 69]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="1.3" fill="#8a5a3c"/>`).join('');
+  if (p.pet !== 'nada') s += `<text x="89" y="101" text-anchor="middle" font-size="23">${p.pet}</text>`;
+  return s + `</g></svg>`;
+}
+
+const hasAvatar = () => !!(profile && profile.skin);
+const playerName = () => String((hasAvatar() && profile.name) || (mine && mine.name) || '').replace(/[&<>"]/g, '');
+const avatarHTML = (mood, cls) => hasAvatar() ? `<span class="avwrap ${cls || ''}">${avatarSVG(profile, mood || '')}</span>` : (mine && mine.emo ? `<span class="avwrap emo ${cls || ''}">${String(mine.emo).replace(/[&<>"]/g, '')}</span>` : '');
+
+
+
+/* ---------- Dibujos ---------- */
+const K='#1d1d28',FILLS=['#ffd43b','#7cc4ff','#ff9db5','#9be29b','#c9a6ff','#ffb873'];
+const svg=(w,hh,body,cls)=>`<svg viewBox="0 0 ${w} ${hh}" class="geo ${cls||''}" role="img" aria-label="dibujo">${body}</svg>`;
+const arrow=(x,y,ang)=>`<path d="M0 0L-13 -7L-13 7Z" fill="${K}" transform="translate(${x} ${y}) rotate(${ang})"/>`;
+function lineArt(kind,ang){ang=ang==null?one([0,-18,18,-32,30]):ang;const r=ang*Math.PI/180,L=74,cx=110,cy=60,dx=Math.cos(r)*L,dy=Math.sin(r)*L;
+ const x1=cx-dx,y1=cy-dy,x2=cx+dx,y2=cy+dy,dot=(x,y)=>`<circle cx="${x}" cy="${y}" r="6.5" fill="${K}"/>`,lab=(x,y,t)=>`<text x="${x}" y="${y-12}" text-anchor="middle" class="lb">${t}</text>`;
+ let s=`<path d="M${x1} ${y1}L${x2} ${y2}" stroke="${K}" stroke-width="4" stroke-linecap="round"/>`;
+ if(kind==='recta')s+=arrow(x2+Math.cos(r)*8,y2+Math.sin(r)*8,ang)+arrow(x1-Math.cos(r)*8,y1-Math.sin(r)*8,ang+180);
+ if(kind==='semirrecta')s+=dot(x1,y1)+lab(x1,y1,'P')+arrow(x2+Math.cos(r)*8,y2+Math.sin(r)*8,ang);
+ if(kind==='segmento')s+=dot(x1,y1)+dot(x2,y2)+lab(x1,y1,'a')+lab(x2,y2,'b');
+ return svg(220,120,s,'line');}
+const regPts=(n,R,cx,cy,rot)=>[...Array(n)].map((_,i)=>{const a=(rot||-90)*Math.PI/180+i*2*Math.PI/n;return [cx+R*Math.cos(a),cy+R*Math.sin(a)];});
+const IRR={3:[[[20,104],[150,96],[44,22]],[[16,100],[146,104],[120,30]]],4:[[[18,96],[150,104],[128,34],[50,18]],[[14,40],[110,22],[150,100],[60,84]],[[20,30],[150,30],[150,96],[20,96]]],
+ 5:[[[20,100],[80,108],[150,70],[110,18],[40,36]],[[16,60],[70,16],[150,30],[130,104],[50,90]]],6:[[[16,70],[50,20],[110,14],[150,50],[120,104],[40,106]],[[20,24],[90,24],[90,60],[150,60],[150,104],[20,104]]],
+ 7:[[[20,60],[50,18],[110,14],[152,44],[140,96],[84,110],[34,98]],[[18,30],[70,16],[96,52],[122,16],[152,40],[130,106],[30,104]]],8:[[[18,50],[46,16],[104,14],[150,34],[154,78],[118,108],[56,110],[22,88]],[[20,20],[70,20],[70,50],[150,50],[150,104],[100,104],[100,80],[20,80]]]};
+const poly=(pts,fill)=>`<polygon points="${pts.map(p=>p.map(v=>+v.toFixed(1)).join(',')).join(' ')}" fill="${fill||one(FILLS)}" stroke="${K}" stroke-width="4" stroke-linejoin="round"/>`;
+const regRot=n=>n===4?-45:n===8?-67.5:-90;
+const shape=(n,reg)=>reg?regPts(n,48,84,n===3?70:62,regRot(n)):one(n===4?IRR[4].slice(0,2):IRR[n]);
+const polyArt=(n,reg,pts)=>svg(168,124,poly(pts||shape(n,reg)));
+const NOPOLY={circulo:[`<circle cx="84" cy="62" r="46" fill="#ffd43b" stroke="${K}" stroke-width="4"/>`,'No tiene lados rectos: es una línea curva.'],
+ abierta:[`<path d="M24 100L40 28L110 20L146 90" fill="none" stroke="${K}" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>`,'Está abierta. Un polígono es una figura cerrada.'],
+ curva:[`<path d="M30 100L30 30L100 30Q160 66 100 100Z" fill="#7cc4ff" stroke="${K}" stroke-width="4" stroke-linejoin="round"/>`,'Tiene un lado curvo. Los lados de un polígono son segmentos de línea recta.'],
+ equis:[`<path d="M40 22L128 102M128 22L40 102" fill="none" stroke="#e23b3b" stroke-width="7" stroke-linecap="round"/>`,'Son dos líneas que se cruzan: no forman una figura cerrada.'],
+ corazon:[`<path d="M84 104C20 62 30 20 58 20C74 20 84 34 84 42C84 34 94 20 110 20C138 20 148 62 84 104Z" fill="#ff9db5" stroke="${K}" stroke-width="4" stroke-linejoin="round"/>`,'Tiene líneas curvas. Los lados de un polígono son segmentos de línea recta.'],
+ luna:[`<path d="M104 16A48 48 0 1 0 104 108A36 36 0 1 1 104 16Z" fill="#ffd43b" stroke="${K}" stroke-width="4" stroke-linejoin="round"/>`,'Tiene líneas curvas. Los lados de un polígono son segmentos de línea recta.'],
+ ovalo:[`<ellipse cx="84" cy="62" rx="62" ry="36" fill="#ff9db5" stroke="${K}" stroke-width="4"/>`,'No tiene lados rectos: es una línea curva.']};
+const NAME={3:'Triángulo',4:'Cuadrilátero',5:'Pentágono',6:'Hexágono',7:'Heptágono',8:'Octágono'};
+/* figura con medidas */
+function measured(o){const u=o.u,t=(x,y,s,a)=>`<text x="${x}" y="${y}" text-anchor="${a||'middle'}" class="lb">${s} ${u}</text>`;
+ if(o.k==='tri')return svg(240,150,`<polygon points="120,16 36,116 204,116" fill="#c9a6ff" stroke="${K}" stroke-width="4" stroke-linejoin="round"/>`+t(62,60,o.s[0],'end')+t(178,60,o.s[1],'start')+t(120,140,o.s[2]));
+ const big=Math.max(o.a,o.b),w=Math.max(46,150*o.a/big),hh=Math.max(34,92*o.b/big),x=(240-w)/2-14,y=(118-hh)/2+4;
+ return svg(240,150,`<rect x="${x}" y="${y}" width="${w}" height="${hh}" fill="${o.fill||'#9be29b'}" stroke="${K}" stroke-width="4"/>`+t(x+w/2,y+hh+24,o.a)+t(x+w+10,y+hh/2+6,o.b,'start'));}
+/* cuadrícula: celdas 'x,y' y mitades {x,y,c} con c = esquina que conserva (0 NO,1 NE,2 SE,3 SO) */
+const GW=7,GH=6,CS=30;
+function gridArt(cells,halves,fill,cls){fill=fill||'#7cc4ff';let s='';
+ for(const c of cells){const [x,y]=c.split(',').map(Number);s+=`<rect x="${x*CS}" y="${y*CS}" width="${CS}" height="${CS}" fill="${fill}"/>`;}
+ for(const hf of halves||[]){const X=hf.x*CS,Y=hf.y*CS,P=[[X,Y],[X+CS,Y],[X+CS,Y+CS],[X,Y+CS]],keep=[0,1,2,3].filter(i=>i!==(hf.c+2)%4).map(i=>P[i].join(',')).join(' ');s+=`<polygon points="${keep}" fill="${fill}"/>`;}
+ for(let i=0;i<=GW;i++)s+=`<path d="M${i*CS} 0V${GH*CS}" stroke="#9aa3b5" stroke-width="1"/>`;for(let j=0;j<=GH;j++)s+=`<path d="M0 ${j*CS}H${GW*CS}" stroke="#9aa3b5" stroke-width="1"/>`;
+ for(const hf of halves||[]){const X=hf.x*CS,Y=hf.y*CS;s+=hf.c%2===0?`<path d="M${X+CS} ${Y}L${X} ${Y+CS}" stroke="${K}" stroke-width="2"/>`:`<path d="M${X} ${Y}L${X+CS} ${Y+CS}" stroke="${K}" stroke-width="2"/>`;}
+ return svg(GW*CS,GH*CS,s,'grid '+(cls||''));}
+function blob(n){const set=new Set(),sx=rnd(2,4),sy=rnd(2,3);set.add(sx+','+sy);let guard=0;
+ while(set.size<n&&guard++<500){const [x,y]=one([...set]).split(',').map(Number),[dx,dy]=one([[1,0],[-1,0],[0,1],[0,-1]]),nx=x+dx,ny=y+dy;if(nx>=0&&nx<GW&&ny>=0&&ny<GH)set.add(nx+','+ny);}
+ return [...set];}
+function withHalves(cells,pairs){const set=new Set(cells),hs=[];let guard=0;
+ while(hs.length<pairs*2&&guard++<400){const [x,y]=one(cells).split(',').map(Number),[dx,dy]=one([[1,0],[-1,0],[0,1],[0,-1]]),nx=x+dx,ny=y+dy,key=nx+','+ny;
+  if(nx<0||nx>=GW||ny<0||ny>=GH||set.has(key)||hs.some(q=>q.x===nx&&q.y===ny))continue;
+  const c=dx===1?one([0,3]):dx===-1?one([1,2]):dy===1?one([0,1]):one([2,3]);hs.push({x:nx,y:ny,c});}
+ return hs.length===pairs*2?hs:hs.slice(0,hs.length-hs.length%2);}
+
+/* ---------- Preguntas ---------- */
+const numOpts=(ok,cands)=>{const out=[ok];for(const c of shuffle(cands))if(c>0&&!out.includes(c)&&out.length<4)out.push(c);let d=1;while(out.length<4){if(!out.includes(ok+d))out.push(ok+d);d++;}return out;};
+const T=(q,opts,why,x)=>Object.assign({t:'mc',q,opts:opts.map(o=>({h:o})),why},x||{});
+const LDEF={recta:'Línea que no tiene inicio ni fin.',semirrecta:'Es un punto desde el cual se extiende indefinidamente en una dirección.',segmento:'Es un fragmento de recta limitado por dos puntos llamados extremos.'};
+const LN={recta:'Recta',semirrecta:'Semirrecta',segmento:'Segmento'},LK=Object.keys(LN);
+const lnOpts=k=>[LN[k],...LK.filter(x=>x!==k).map(x=>LN[x])];
+const rectDims=()=>{let a=rnd(3,9),b=rnd(2,8);if(a===b)b=a>2?a-1:a+1;return a>b?[a,b]:[b,a];};
+const Q={
+ linePic:k=>T('¿Qué línea es?',lnOpts(k),LDEF[k],{pic:lineArt(k)}),
+ lineDef:k=>T('¿A cuál corresponde esta definición?',lnOpts(k),'',{quote:LDEF[k]}),
+ linePick:k=>({t:'mc',q:`Toca el dibujo de: ${LN[k].toLowerCase()}`,big:1,opts:[k,...LK.filter(x=>x!==k)].map(x=>({h:lineArt(x,one([0,-18,18]))})),why:LDEF[k]}),
+ isPoly:()=>{if(Math.random()<.5){const n=rnd(3,8);return T('¿Es un polígono?',['Sí','No'],'Es una figura plana y cerrada, formada por segmentos de línea recta que se unen en sus extremos.',{pic:polyArt(n,Math.random()<.5),fixed:1});}
+  const k=one(Object.keys(NOPOLY));return T('¿Es un polígono?',['Sí','No'],NOPOLY[k][1],{pic:svg(168,124,NOPOLY[k][0]),fixed:1,right:1});},
+ polyName:n=>{const o=[n,...pickN([3,4,5,6,7,8].filter(x=>x!==n&&Math.abs(x-n)<=2),3)].sort((a,b)=>a-b);return T('¿Cómo se llama este polígono? Cuenta sus lados.',o.map(x=>NAME[x]),`Tiene ${n} lados: es un ${NAME[n].toLowerCase()}.`,{pic:polyArt(n,Math.random()<.5),fixed:1,right:o.indexOf(n)});},
+ polyReg:()=>{const reg=Math.random()<.5,n=rnd(3,8);return T('¿Es regular o irregular?',['Regular','Irregular'],reg?'Regular: tiene todos sus lados y ángulos iguales.':'Irregular: tiene lados y ángulos de diferentes medidas.',{pic:polyArt(n,reg),fixed:1,right:reg?0:1});},
+ polyPick:n=>({t:'mc',q:`Toca el ${NAME[n].toLowerCase()}.`,big:1,opts:[n,...pickN([3,4,5,6,7,8].filter(x=>x!==n),3)].map(x=>({h:polyArt(x,Math.random()<.5)})),why:`El ${NAME[n].toLowerCase()} tiene ${n} lados.`}),
+ polyFact:()=>one([T('Un polígono tiene ___ o más lados.',['3','2','1'],'El polígono con menos lados es el triángulo.'),T('Un polígono es una figura plana y…',['cerrada','abierta','curva'],'Es una figura geométrica plana y cerrada formada por tres o más segmentos de línea recta.'),T('Un polígono regular tiene todos sus lados y ángulos…',['iguales','de diferentes medidas','curvos'],''),T('¿Cuántos lados tiene un heptágono?',['7','6','8'],'Triángulo 3 · Cuadrilátero 4 · Pentágono 5 · Hexágono 6 · Heptágono 7 · Octágono 8'),T('¿Cuántos lados tiene un octágono?',['8','6','7'],'Triángulo 3 · Cuadrilátero 4 · Pentágono 5 · Hexágono 6 · Heptágono 7 · Octágono 8'),T('Los polígonos se clasifican según su número de lados y en…',['regulares e irregulares','grandes y pequeños','abiertos y cerrados'],'')]),
+ elTap:(el,n)=>({t:'tapel',el,n:n||rnd(3,5)}),
+ elCount:w=>{const n=rnd(3,8);return T(`¿Cuántos ${w} tiene este polígono?`,[n,n-1,n+1,n+2].map(String),`Tiene ${n} lados y ${n} vértices.`,{pic:polyArt(n,Math.random()<.5)});},
+ elDef:e=>{const D={Lado:'Son los segmentos que forman el polígono.','Vértice':'Son los puntos donde se conectan los lados.','Ángulo':'Es la abertura entre dos lados.'};return T('¿Qué elemento del polígono es?',[e,...Object.keys(D).filter(x=>x!==e)],'',{quote:D[e]});},
+ perim:()=>{const u=one(['cm','m']),k=one(['rect','rect','sq','tri']);
+  if(k==='tri'){const a=rnd(4,9),c=rnd(3,a),s=one([[a,a,c],[a,a-1,c+1]]),P=s[0]+s[1]+s[2];return T('Calcula el perímetro.',numOpts(P,[s[0]+s[1],P-2,P+2,P+s[2]]).map(v=>v+' '+u),`${s.join(' + ')} = ${P} ${u}`,{pic:measured({k,u,s})});}
+  const [a,b]=k==='sq'?[rnd(2,9)].flatMap(v=>[v,v]):rectDims(),P=2*(a+b);
+  return T('Calcula el perímetro.',numOpts(P,[a+b,a*b,P+2,P-2]).map(v=>v+' '+u),`${a} + ${b} + ${a} + ${b} = ${P} ${u}. Se suman los 4 lados.`,{pic:measured({k,u,a,b})});},
+ perimFact:()=>one([T('La suma de las medidas de los lados de un polígono se llama…',['perímetro','área','vértice'],''),T('El perímetro también se llama contorno, porque está formado por…',['el borde de la figura','el espacio de adentro','los vértices'],''),T('¿Con qué letra se simboliza el perímetro?',['P','A','L'],''),
+  (()=>{const [a,b]=rectDims();return T('¿En qué unidad se escribe el perímetro de este rectángulo?',['cm','cm²'],'El perímetro es una longitud: cm. El área es una superficie: cm².',{pic:measured({k:'rect',u:'cm',a,b})});})()]),
+ areaGrid:hv=>{const cells=blob(rnd(6,12)),halves=hv?withHalves(cells,rnd(1,2)):[],A=cells.length+halves.length/2;
+  return T('Calcula el área. Cada cuadrito mide 1 u².',numOpts(A,[A-1,A+1,A+2,cells.length+halves.length]).map(v=>v+' u²'),halves.length?`${cells.length} cuadritos enteros + ${halves.length} mitades (${halves.length/2} u²) = ${A} u²`:`Tiene ${A} cuadritos: ${A} u².`,{pic:gridArt(cells,halves)});},
+ areaSame:()=>{const A=rnd(5,9),base=blob(A),same=blob(A),o1=blob(A+1),o2=blob(A-1);
+  return {t:'mc',q:'¿Cuál figura tiene la misma área que la figura amarilla?',pic:gridArt(base,[],'#ffd43b'),big:1,opts:[same,o1,o2].map(c=>({h:gridArt(c,[],'#ff9db5','small')})),why:`La figura amarilla mide ${A} u². Solo una de las rosadas tiene ${A} cuadritos.`};},
+ paint:()=>({t:'paint',n:rnd(5,15)}),
+ areaFact:()=>one([T('El ___ es la medida de la superficie que abarca una figura.',['área','perímetro','vértice'],''),T('El área se mide en…',['unidades cuadradas (u²)','centímetros (cm)','vértices'],''),T('Para calcular el área de una figura en la cuadrícula…',['cuento las unidades cuadradas que contiene','sumo las medidas de sus lados','cuento sus vértices'],'')]),
+ areaRect:()=>{const u=one(['cm','m']),[a,b]=rectDims(),A=a*b;return T('Calcula el área del rectángulo.',numOpts(A,[2*(a+b),a+b,A+a,A-b]).map(v=>v+' '+u+'²'),`${a} × ${b} = ${A} ${u}²`,{pic:measured({k:'rect',u,a,b,fill:'#ffb873'})});},
+ areaUnit:()=>{const [a,b]=rectDims();return T(`El área de este rectángulo es ${a*b}… ¿qué unidad lleva?`,['m²','m'],'El área se escribe con unidades cuadradas: m², cm² o u².',{pic:measured({k:'rect',u:'m',a,b,fill:'#ffb873'})});},
+ problema:()=>{const who=one(['Juan','María','Sofía','Andrés','Camila','Tomás']),k=one(['mesa','cuerda','pasto','parque','dividir','entrada']);let [a,b]=rectDims();if(k==='mesa')a=b=rnd(2,9);if(k==='dividir'&&(a*b)%2)a+=1;if(k==='entrada'){a=rnd(5,10);b=rnd(3,a-1);}
+  const P=2*(a+b),A=a*b,m=measured({k:'rect',u:'m',a,b,fill:'#ffb873'}),dim=`${a} metros de largo y ${b} metros de ancho`;
+  const qP=(story,q,why)=>T(q,numOpts(P,[A,a+b,P+2,P-2]).map(v=>v+' m'),why||`Se pide el contorno: es el perímetro. ${a} + ${b} + ${a} + ${b} = ${P} m`,{quote:story,pic:m,noq:1});
+  const qA=(story,q)=>T(q,numOpts(A,[P,a+b,A+a,A-b]).map(v=>v+' m²'),`Se pide la superficie: es el área. ${a} × ${b} = ${A} m²`,{quote:story,pic:m,noq:1});
+  const ask=(story,q,ok)=>T(q,ok==='P'?['El perímetro','El área']:['El área','El perímetro'],ok==='P'?'Lo que va alrededor (cuerda, cerca, reja) es el contorno: el perímetro.':'Lo que cubre toda la superficie (pasto, piso) es el área.',{quote:story,pic:m,noq:1});
+  if(k==='mesa'){const st=`Una mesa tiene forma de cuadrado y cada lado mide ${a} metros.`;return [qP(st,'¿Cuál es el perímetro de la mesa?',`${a} + ${a} + ${a} + ${a} = ${P} m`),qA(st,'¿Cuál es su área?')];}
+  if(k==='cuerda'){const st=`${who} quiere poner una cuerda alrededor de un terreno rectangular que mide ${dim}.`;return [ask(st,'Para saber cuánta cuerda necesita, ¿qué debe calcular?','P'),qP(st,'¿Cuántos metros de cuerda necesita?'),qA(st,'¿Cuál es el área del terreno?')];}
+  if(k==='pasto'){const st=`${who} tiene un jardín rectangular de ${dim}. Quiere sembrar pasto en todo el jardín.`;return [ask(st,'Para saber cuánto pasto necesita, ¿qué debe calcular?','A'),qA(st,'¿Cuántos metros cuadrados de pasto necesita?'),qP(st,'¿Cuántos metros de cerca necesita para rodearlo?')];}
+  if(k==='parque'){const st=`Un parque infantil tiene forma de rectángulo. Mide ${dim}.`;return [qA(st,'¿Cuál es su área?'),qP(st,'Si quieren poner una reja alrededor, ¿cuántos metros necesitan?')];}
+  if(k==='dividir'){const st=`Un terreno tiene forma rectangular con ${dim}. El dueño quiere dividirlo en dos partes iguales.`;return [qA(st,'¿Cuál es el área total del terreno?'),T('¿Cuál es el área de cada parte después de dividirlo?',numOpts(A/2,[A,A*2,A/2+2,P]).map(v=>v+' m²'),`El área total es ${A} m². La mitad es ${A} ÷ 2 = ${A/2} m².`,{quote:st,pic:m,noq:1}),qP(st,'¿Cuánto mide el perímetro del terreno completo?')];}
+  const st=`Un rectángulo tiene un largo de ${a} metros y un ancho de ${b} metros. Se rodea con una cerca, pero se deja una entrada de 2 metros donde no hay cerca.`;
+  return [qA(st,'¿Cuál es su área?'),T('¿Cuántos metros de cerca se necesitan?',numOpts(P-2,[P,P+2,P-4,A]).map(v=>v+' m'),`El perímetro es ${P} m. Se restan los 2 m de la entrada: ${P} − 2 = ${P-2} m.`,{quote:st,pic:m,noq:1})];},
+ both:()=>{const u=one(['cm','m']),[a,b]=rectDims(),P=2*(a+b),A=a*b,m=measured({k:'rect',u,a,b,fill:'#ffb873'});
+  return [T('Primero: ¿cuál es el perímetro?',numOpts(P,[A,a+b,P+2,P-2]).map(v=>v+' '+u),`${a} + ${b} + ${a} + ${b} = ${P} ${u}`,{pic:m}),
+   T('Ahora, de la misma figura: ¿cuál es el área?',numOpts(A,[P,a+b,A+a]).map(v=>v+' '+u+'²'),`${a} × ${b} = ${A} ${u}²`,{pic:m})];}
+};
+const RETOS=[
+{id:'lineas',name:'Recta, semirrecta y segmento',es:'Tres clases de líneas',color:'#e0457b',
+ rule:'<b>Recta:</b> línea que no tiene inicio ni fin. <b>Segmento:</b> fragmento de recta limitado por dos puntos, llamados extremos. <b>Semirrecta:</b> un punto desde el cual se extiende indefinidamente en una dirección.',
+ rounds:()=>[...shuffle(LK).map(Q.linePic),...pickN(LK,2).map(Q.lineDef),Q.linePick(one(LK)),Q.linePic(one(LK)),
+  T('¿Cuántos extremos tiene un segmento?',['2','1','Ninguno'],'Un segmento está limitado por dos puntos llamados extremos.',{pic:lineArt('segmento',0)}),
+  T('Los lados de un polígono son…',['segmentos','rectas','semirrectas'],'Cada lado empieza en un vértice y termina en otro: es un segmento.')]},
+{id:'poligonos',name:'Los polígonos',es:'Qué son y cómo se llaman',color:'#2f6bff',
+ rule:'Un <b>polígono</b> es una figura plana y cerrada formada por 3 o más segmentos de línea recta. Triángulo: 3 lados · Cuadrilátero: 4 · Pentágono: 5 · Hexágono: 6 · Heptágono: 7 · Octágono: 8. <b>Regular:</b> todos sus lados y ángulos iguales. <b>Irregular:</b> lados y ángulos de diferentes medidas.',
+ rounds:()=>[Q.isPoly(),Q.isPoly(),...shuffle([3,4,5,6,7,8]).slice(0,4).map(Q.polyName),Q.polyPick(rnd(3,8)),Q.polyReg(),Q.polyReg(),Q.isPoly(),Q.polyFact()]},
+{id:'elementos',name:'Elementos del polígono',es:'Lado, vértice y ángulo',color:'#8a4fe0',
+ rule:'<b>Lado:</b> los segmentos que forman el polígono. <b>Vértice:</b> los puntos donde se conectan los lados. <b>Ángulo:</b> la abertura entre dos lados.',
+ rounds:()=>[...shuffle(['lado','vertice','angulo']).map(e=>Q.elTap(e)),Q.elCount('lados'),Q.elCount('vértices'),...shuffle(['Lado','Vértice','Ángulo']).map(Q.elDef),Q.elTap(one(['lado','vertice','angulo']),6)]},
+{id:'perimetro',name:'El perímetro',es:'La suma de los lados',color:'#1e9e6a',
+ rule:'El <b>perímetro (P)</b> es el contorno de la figura, es decir, su borde. Se calcula sumando las medidas de todos los lados. En un rectángulo hay 4 lados: se suman los dos largos y los dos cortos. Se escribe en cm o m.',
+ rounds:()=>[Q.perim(),Q.perim(),Q.perimFact(),Q.perim(),Q.perim(),Q.perim(),Q.perimFact(),Q.perim()]},
+{id:'cuadricula',name:'Área en la cuadrícula',es:'Contar unidades cuadradas',color:'#f08a1c',
+ rule:'El <b>área (A)</b> es la medida de la superficie que abarca una figura. Se mide en unidades cuadradas (u²): en la cuadrícula se cuentan los cuadritos. Dos mitades de cuadrito forman 1 u².',
+ rounds:()=>[Q.areaGrid(0),Q.areaGrid(0),Q.paint(),Q.areaGrid(1),Q.areaSame(),Q.areaGrid(1),Q.paint(),Q.areaFact()]},
+{id:'area',name:'Área y perímetro del rectángulo',es:'Multiplicar los lados',color:'#0aa3c2',
+ rule:'El <b>área</b> del rectángulo se calcula multiplicando un lado por el otro: <b>base × altura</b>. Se escribe en cm² o m². El <b>perímetro</b> es la suma de los 4 lados y se escribe en cm o m.',
+ rounds:()=>[Q.areaRect(),Q.areaRect(),Q.areaUnit(),...Q.both(),Q.areaRect(),...Q.both()]},
+{id:'problemas',name:'Problemas',es:'Perímetro y área en la vida real',color:'#d8394a',
+ rule:'Dibuja la figura en una hoja con sus medidas. Si piden lo que va <b>alrededor</b> (cuerda, cerca, reja), calcula el <b>perímetro</b>. Si piden lo que <b>cubre</b> toda la superficie (pasto, piso), calcula el <b>área</b>.',
+ rounds:()=>{const ks=new Set(),out=[];let g=0;while(out.length<9&&g++<60){const p=Q.problema(),key=p[0].quote.slice(0,14);if(ks.has(key))continue;ks.add(key);out.push(...p);}return out;}}
+];
+const examen=()=>shuffle([Q.linePic(one(LK)),Q.lineDef(one(LK)),Q.isPoly(),Q.polyName(rnd(3,8)),Q.polyReg(),Q.elTap(one(['lado','vertice','angulo'])),Q.elDef(one(['Lado','Vértice','Ángulo'])),Q.perim(),Q.perim(),Q.areaGrid(0),Q.areaGrid(1),Q.paint(),Q.areaRect(),Q.perimFact(),...Q.problema().slice(-2)]);
+
+/* ---------- Mapa ---------- */
+const MAX=RETOS.reduce((a,s)=>a+(s.paper?6:3),0)+3;
+const total=()=>Object.values(S.stars).reduce((a,b)=>a+b,0);
+function home(){
+ h(`<header class="hero">${avatarHTML('happy')}<div style="flex:1 1 260px">${playerName()?`<p class="hello">¡Hola, ${playerName()}!</p>`:''}<h1>Misión <mark>Geometría</mark></h1>
+ <p>Rectas, polígonos, perímetro y área. Los ejercicios cambian cada vez que juegas. Ten a la mano una hoja y un lápiz para dibujar y hacer tus cuentas.</p></div>
+ <div class="score">${total()} / ${MAX} ★<small>${S.best?('Mejor Gran Reto: '+S.best+' / 100'):'estrellas ganadas'}</small></div></header>
+ <div class="stations">${RETOS.map((s,i)=>`<section class="sheet st" style="--c:${s.color}"><div class="num">${i+1}</div><div><h2>${s.name}</h2><p>${s.es}</p>
+ <div class="go"><button class="btn screen" data-s="${i}" data-m="screen">Jugar<span class="s">${starStr(S.stars[s.id+'_s'])}</span></button>
+ ${s.paper?`<button class="btn paper" data-s="${i}" data-m="paper">En papel<span class="s">${starStr(S.stars[s.id+'_p'])}</span></button>`:''}</div></div></section>`).join('')}
+ <section class="sheet st final"><div class="num">${RETOS.length+1}</div><div><h2>El Gran Reto</h2><p>Un examen de práctica con preguntas de todos los temas, sin ayudas. Ten a la mano una hoja para hacer tus cuentas.</p>
+ <div class="go"><button class="btn" id="final">Empezar el reto<span class="s">${starStr(S.stars.final)}</span></button></div></div></section></div>
+ <footer class="foot">Desarrollado con ❤️ por el equipo de <a href="https://logru.co" target="_blank" rel="noopener">Logru.co</a></footer>`);
+ $$('[data-s]').forEach(b=>b.onclick=()=>{const st=RETOS[+b.dataset.s];b.dataset.m==='screen'?runScreen(st):runPaper(st);});
+ $('#final').onclick=()=>runScreen({id:'final',name:'El Gran Reto',color:'#1d1d28',rule:'',rounds:examen,final:1});
+}
+function shell(st,kind,prog,body){
+ h(`<div class="top"><button class="btn ghost" id="back">← Mapa</button><span class="prog">${prog}</span></div>
+ <section class="sheet" style="border-left-color:${st.color}"><h2>${st.name}</h2>${body}<div id="fb"></div><div class="actions" id="act"></div></section>`);
+ $('#back').onclick=home;
+}
+function feedback(good,why,cb){
+ $('#fb').innerHTML=`<div class="fb ${good?'good':'bad'}">${good?'¡Correcto! Muy bien.':'Casi. Mira la respuesta correcta en verde.'}${why?`<span>${why}</span>`:''}</div>`;
+ $('#act').innerHTML='<button class="btn" id="next">Siguiente →</button>';$('#next').onclick=()=>cb(good);$('#next').focus();
+}
+function runScreen(st){
+ const rounds=st.rounds();let i=0,ok=0;
+ const next=()=>{if(i>=rounds.length)return done();const r=rounds[i];R[r.t](st,r,`${i+1} / ${rounds.length}`,g=>{if(g)ok++;i++;next();});};
+ function done(){const p=ok/rounds.length,n=p>=.9?3:p>=.65?2:p>=.4?1:0;setStars(st.final?'final':st.id+'_s',n);const pts=Math.round(p*100);if(st.final&&pts>S.best){S.best=pts;save();}
+  shell(st,'screen','',`${avatarHTML(n?'happy':'think','big')}<p class="stars">${starStr(n)}</p>${st.final?`<p class="total">${pts} <small>/ 100</small></p>`:''}<p class="q">Acertaste ${ok} de ${rounds.length} al primer intento.</p><p>${n===3?(st.paper?'¡Excelente! Ahora llévalo al papel.':'¡Excelente! Dominas este reto.'):'Puedes repetir la misión para ganar más estrellas: los ejercicios cambian cada vez.'}</p>`);
+  $('#act').innerHTML=(st.paper?'<button class="btn paper" id="p">Ir a la misión en papel</button>':'<button class="btn" id="p">Volver al mapa</button>')+'<button class="btn ghost" id="r">Repetir</button>';
+  $('#p').onclick=()=>st.paper?runPaper(st):home();$('#r').onclick=()=>runScreen(st);}
+ next();
+}
+const ruleBox=st=>st.rule?`<div class="rule">${st.rule}</div>`:'';
+const R={
+ mc(st,r,prog,cb){const idx=r.opts.map((o,k)=>k),ord=r.fixed?idx:shuffle(idx),right=r.right||0;
+  shell(st,'screen',prog,`${ruleBox(st)}${r.noq?`<p class="quote">${r.quote}</p>${r.pic?`<div class="picbox">${r.pic}</div>`:''}<p class="q">${r.q}</p>`:`<p class="q">${r.q}</p>${r.quote?`<p class="quote">«${r.quote}»</p>`:''}${r.pic?`<div class="picbox">${r.pic}</div>`:''}`}
+  <div class="opts${r.big?' big':''}">${ord.map(k=>`<button class="chip opt" data-k="${k}">${r.opts[k].h}</button>`).join('')}</div>`);
+  $$('.opt').forEach(c=>c.onclick=()=>{const good=+c.dataset.k===right;$$('.opt').forEach(x=>{x.disabled=true;if(+x.dataset.k===right)x.classList.add('right');});if(!good)c.classList.add('wrong');feedback(good,r.why||'',cb);});},
+ tapel(st,r,prog,cb){const n=r.n,pts=n===6?regPts(6,92,150,118,-90):n===3?[[150,22],[38,196],[262,196]]:n===4?[[52,44],[250,56],[232,190],[70,196]]:[[150,20],[258,96],[218,204],[82,204],[42,96]];
+  const cx=pts.reduce((a,p)=>a+p[0],0)/n,cy=pts.reduce((a,p)=>a+p[1],0)/n,W={lado:['un lado','Los lados son los segmentos que forman el polígono.'],vertice:['un vértice','Los vértices son los puntos donde se conectan los lados.'],angulo:['un ángulo','El ángulo es la abertura entre dos lados.']};
+  let s=`<polygon points="${pts.map(p=>p.join(',')).join(' ')}" fill="#fff7d6" stroke="none"/>`;
+  pts.forEach((p,i)=>{const a=pts[(i+n-1)%n],b=pts[(i+1)%n],u=(q)=>{const d=Math.hypot(q[0]-p[0],q[1]-p[1]);return [p[0]+(q[0]-p[0])/d*40,p[1]+(q[1]-p[1])/d*40];},A=u(a),B=u(b);
+   s+=`<path class="el" data-el="angulo" d="M${p[0]} ${p[1]}L${A[0].toFixed(1)} ${A[1].toFixed(1)}A40 40 0 0 ${((A[0]-p[0])*(B[1]-p[1])-(A[1]-p[1])*(B[0]-p[0]))>0?1:0} ${B[0].toFixed(1)} ${B[1].toFixed(1)}Z"/>`;});
+  pts.forEach((p,i)=>{const b=pts[(i+1)%n];s+=`<path class="el" data-el="lado" d="M${p[0]} ${p[1]}L${b[0]} ${b[1]}"/>`;});
+  pts.forEach(p=>{s+=`<circle class="el" data-el="vertice" cx="${p[0]}" cy="${p[1]}" r="13"/>`;});
+  shell(st,'screen',prog,`${ruleBox(st)}<p class="q">Toca <mark>${W[r.el][0]}</mark> de este polígono.</p><div class="picbox">${svg(300,224,s,'tapfig')}</div><p class="need">Las líneas azules son los lados, los puntos negros son los vértices y las zonas rosadas son los ángulos.</p>`);
+  let lock=0;$$('.el').forEach(e=>e.onclick=()=>{if(lock)return;lock=1;const good=e.dataset.el===r.el;$$(`.el[data-el="${r.el}"]`).forEach(x=>x.classList.add('right'));if(!good)e.classList.add('wrong');feedback(good,W[r.el][1],cb);});},
+ paint(st,r,prog,cb){const on=new Set();
+  shell(st,'screen',prog,`${ruleBox(st)}<p class="q">Construye una figura que tenga un área de <mark>${r.n} u²</mark>. Toca los cuadritos para pintarlos.</p>
+  <div class="paint" style="grid-template-columns:repeat(${GW},1fr)">${[...Array(GW*GH)].map((_,i)=>`<button class="cell" data-i="${i}" aria-label="cuadrito ${i+1}"></button>`).join('')}</div><p class="need" id="cnt">Llevas 0 cuadritos pintados.</p>`);
+  const cnt=()=>$('#cnt').textContent=`Llevas ${on.size} cuadrito${on.size===1?'':'s'} pintado${on.size===1?'':'s'}.`;
+  $$('.cell').forEach(c=>c.onclick=()=>{const i=c.dataset.i;on.has(i)?on.delete(i):on.add(i);c.classList.toggle('on');cnt();});
+  $('#act').innerHTML='<button class="btn" id="chk">Comprobar</button><button class="btn ghost" id="clr">Borrar</button>';
+  $('#clr').onclick=()=>{on.clear();$$('.cell').forEach(c=>c.classList.remove('on'));cnt();};
+  $('#chk').onclick=()=>{const good=on.size===r.n;$$('.cell').forEach(c=>c.disabled=true);feedback(good,good?`Tu figura tiene ${r.n} cuadritos: ${r.n} u².`:`Pintaste ${on.size} cuadritos, así que tu figura mide ${on.size} u². Se pedían ${r.n} u².`,cb);};}
+};
+function runPaper(st){const p=st.paper;
+ shell(st,'paper','',`<h3 style="margin-top:6px">${p.title}</h3>${ruleBox(st)}<p class="need"><b>Necesitas:</b> ${p.need}</p><ol class="steps">${p.steps.map(s=>`<li>${s}</li>`).join('')}</ol>
+ <p class="q">Cuando termines, revisa con un adulto y marca lo que lograste.</p><div class="check">${p.check.map((c,k)=>`<label for="c${k}"><input type="checkbox" id="c${k}"><span>${c}</span></label>`).join('')}</div>`);
+ $('#act').innerHTML='<button class="btn paper" id="sv">Guardar mis estrellas</button>';
+ $('#sv').onclick=()=>{const n=$$('.check input:checked').length;setStars(st.id+'_p',n);$('#fb').innerHTML=`<div class="fb good">Ganaste ${n} de 3 estrellas en papel. ${n<3?'Mejora tu hoja y vuelve a intentarlo cuando quieras.':'¡Misión completa!'}</div>`;
+  $('#act').innerHTML='<button class="btn" id="m">Volver al mapa</button>';$('#m').onclick=home;};}
+home();
+
+</script>
+</body>
+</html>
