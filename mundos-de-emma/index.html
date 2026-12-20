@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Los mundos de Emma</title>
-<meta name="claude:search" content="Juego de navegador para una sola persona con muchos mini mundos. Creas tu personaje con muchos peinados y juegas en mundos en 3D desde una isla con portales, más 1000 aventuras con temas distintos: huir, saltar, escaleras, edades, animales, robots de cuerda, ritmo con cantantes, memoria, laberinto, pastelería, globos y un mundo de bloques para construir. Ganas estrellas, subes de nivel y desbloqueas sombreros. Parecido a una colección de minijuegos con plataformas.">
+<meta name="claude:search" content="Juego de navegador para una sola persona con muchos mini mundos. Creas tu personaje con muchos peinados y juegas en mundos en 3D desde una isla con portales: huir, saltar, escaleras, edades, animales, robots de cuerda, ritmo con cantantes, memoria, laberinto, pastelería, globos y un mundo de bloques para construir. Ganas estrellas, subes de nivel y desbloqueas sombreros. Parecido a una colección de minijuegos con plataformas.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
@@ -132,10 +132,6 @@ body.touch .hint{display:none}
     </div>
     <div class="worlds" id="worlds"></div>
   </div>
-  <h2 class="advh" id="advSec">1000 mundos más</h2>
-  <div class="row advf" id="advF"></div>
-  <div class="advl" id="advList"></div>
-  <div class="acts"><button class="btn yel" id="advMore">Ver más mundos</button></div>
 </section>
 
 <section id="creator" class="screen">
@@ -194,7 +190,6 @@ const WORLDS=[
  {id:'pasteles',n:'Pastelería',d:'Mira el orden de los ingredientes y prepara el pastel igual.',c:'#a16207',pad:'LRUD',three:true,hint:'Usa las flechas o haz clic en los tazones.'},
  {id:'globos',n:'Globos',d:'Vuela con tus globos, junta estrellas y esquiva los pájaros.',c:'#0aa5d8',pad:'LRJ',three:true,hint:'Mantén presionado espacio o el clic para subir. Flechas para ir a los lados.'},
  {id:'animales',n:'Animales',d:'Visita la granja y dales de comer a todos los animalitos.',c:'#3fbf5f',pad:'LRUD',three:true,hint:'Toca una canasta para tomar comida y llévasela al animal que la pide.'}];
-WORLDS.unshift({id:'aventuras',n:'1000 Aventuras',d:'Mil mundos distintos con temas de playa, nieve, espacio, caramelo y más.',c:'#ff7a29',adv:true});
 const NLV=5;
 
 let S=null;
@@ -362,7 +357,6 @@ function renderHub(){
  $('#chipTxt').textContent='Nivel '+lv+' · ★ '+tot;
  $('#worlds').innerHTML=WORLDS.filter(w=>(!w.free||hub3)&&!w.adv).map(w=>{const a=w.adv?[0]:starsOf(w.id),sum=a.reduce((x,y)=>x+y,0);return`<button class="world" data-w="${w.id}"><canvas data-th="${w.id}"></canvas><div><b>${w.n}</b><p>${w.d}</p><span class="stars">${w.adv?'Ganadas: '+Object.values(S.adv||{}).filter(v=>v>0).length+' de 1000':w.id==='torre'?'Récord: '+esc(S.torreRec):w.id==='escaleras'?'Récord: '+esc(S.escRec):w.free?'Construye libre':'★ '+sum+' de '+NLV*3}</span></div></button>`}).join('');
  document.querySelectorAll('[data-th]').forEach(c=>thumb(c,c.dataset.th));
- renderAdv();
 }
 let advFil='todos',advShow=60;
 function renderAdv(){S.adv=S.adv||{};const F=[['todos','Todos']].concat(ADVT.map(t=>['t:'+t[0],t[1]]),THEMES.map(t=>['h:'+t.n,t.n.replace(/^(del |de la |de las |de )/,'').replace(/^./,c=>c.toUpperCase())]));
@@ -371,9 +365,9 @@ function renderAdv(){S.adv=S.adv||{};const F=[['todos','Todos']].concat(ADVT.map
  const dark=n=>['Espacial','Volcán','Noche','Submarino'].includes(n.split(' ').pop());
  $('#advList').innerHTML=ks.slice(0,advShow).map(k=>{const a=advInfo(k),st=S.adv[k]||0;return`<button class="advc" data-k="${k}" style="background:linear-gradient(${a.th.sky} 62%,${a.th.g} 62%);color:${dark(a.th.n)?'#fff':'#1d2340'}"><b>${k}</b><span>${a.name}</span><small class="stars">${starTxt(st)}</small></button>`}).join('');
  $('#advMore').hidden=ks.length<=advShow;$('#advSec').textContent='1000 mundos más'+(advFil==='todos'?'':' · '+ks.length+' de este tipo')}
-$('#advF').addEventListener('click',e=>{const b=e.target.closest('[data-af]');if(!b)return;advFil=b.dataset.af;advShow=60;sfx('click');renderAdv()});
-$('#advList').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b)startAdv(+b.dataset.k)});
-$('#advMore').onclick=()=>{advShow+=120;renderAdv()};
+if($('#advF'))$('#advF').addEventListener('click',e=>{const b=e.target.closest('[data-af]');if(!b)return;advFil=b.dataset.af;advShow=60;sfx('click');renderAdv()});
+if($('#advList'))$('#advList').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b)startAdv(+b.dataset.k)});
+if($('#advMore'))$('#advMore').onclick=()=>{advShow+=120;renderAdv()};
 function thumb(c,id){const{w,h,d}=sized(c);const x=c.getContext('2d');x.setTransform(d,0,0,d,0,0);const wd=WORLDS.find(v=>v.id===id);
  x.fillStyle=wd.c;x.fillRect(0,0,w,h);x.globalAlpha=.18;for(let i=0;i<6;i++)circ(x,(i*73)%w,(i*41)%h,30+i*6,'#fff');x.globalAlpha=1;
  const ch=S.char,cx=w/2;
