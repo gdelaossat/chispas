@@ -63,6 +63,9 @@ h1{margin:0;font-size:clamp(30px,6vw,48px);line-height:1.05;color:#fff;text-shad
 body.touch .pad{display:flex}
 .pad div{display:flex;gap:10px}
 .pad button{width:68px;height:68px;border-radius:50%;border:0;background:rgba(255,255,255,.85);color:#1d2340;font-size:28px;font-weight:700;box-shadow:0 4px 0 rgba(20,30,90,.3);touch-action:none}
+.tarr{position:absolute;left:0;right:0;top:0;aspect-ratio:8/5;display:flex;justify-content:space-between;align-items:center;padding:0 14px;pointer-events:none}
+.tarr span{width:clamp(64px,12vw,110px);aspect-ratio:1;border-radius:50%;background:rgba(255,255,255,.55);display:grid;place-items:center;font-size:clamp(28px,5vw,48px);color:#5b3cc4;box-shadow:0 4px 0 rgba(20,30,90,.25)}
+.tarr span.on{background:#fff;transform:scale(1.1)}
 .joy{position:relative;width:150px;height:150px;border-radius:50%;background:rgba(255,255,255,.35);border:4px solid rgba(255,255,255,.85);touch-action:none;flex:none}.joy[hidden]{display:none}
 .joy i{position:absolute;left:50%;top:50%;width:66px;height:66px;margin:-33px 0 0 -33px;border-radius:50%;background:#fff;box-shadow:0 4px 0 rgba(20,30,90,.3);pointer-events:none}
 .pad{align-items:center}
@@ -180,7 +183,7 @@ const HATS=[{id:'ninguno',n:'Nada',lv:1},{id:'gorra',n:'Gorra',lv:1},{id:'mono',
 const WORLDS=[
  {id:'huye',n:'¡Huye!',d:'Escapa de las gelatinas y las abejas mientras juntas gemas.',c:'#8b5cf6',pad:'LRUD',three:true,hint:'Muévete con las flechas o W A S D.'},
  {id:'salta',n:'¡Salta! 3D',d:'Salta por plataformas en el cielo hasta la bandera.',c:'#22a6f0',pad:'LRUDJ',three:true,hint:'Flechas para moverte. Espacio para saltar.'},
- {id:'torre',n:'Torre Arcoíris',d:'Una torre infinita de colores. Sube hasta donde quieras. Si pisas mal, te caes.',c:'#9b6bff',pad:'LR',three:true,free:true,hint:'Flecha izquierda o derecha hacia el escalón que brilla.'},
+ {id:'torre',n:'Torre Arcoíris',d:'Una torre infinita de colores. Sube hasta donde quieras. Si pisas mal, te caes.',c:'#9b6bff',pad:'',three:true,free:true,hint:'Toca el lado izquierdo o derecho de la pantalla (o usa las flechas) hacia el escalón que brilla.'},
  {id:'construye',n:'Mundo de Bloques',d:'Un mundo enorme con montañas y criaturas. Explora y construye con bloques.',c:'#3d8b37',pad:'LRUDJ',three:true,free:true,hint:'Flechas para caminar, espacio para saltar. Clic para poner un bloque, arrastra para girar y usa la rueda para acercar.'},
  {id:'escaleras',n:'Escaleras',d:'Una escalera infinita. Sube hasta donde quieras y termina cuando tú digas.',c:'#f59e0b',pad:'LR',three:true,free:true,hint:'Flecha izquierda o derecha: hacia donde está el siguiente escalón. Si te equivocas, bajas uno.'},
  {id:'edades',n:'Edades',d:'Elige con qué edad empiezas y crece o hazte más joven.',c:'#ff3f8e',pad:'LR',three:true,hint:'Atrapa pasteles para crecer y biberones para ser más joven.'},
@@ -434,7 +437,7 @@ function toast(t){const el=$('#toast');el.textContent=t;el.hidden=false;clearTim
 /* ---------- game loop ---------- */
 let scene=null,cw=null,clv=0,copt={},T=0,last=0;
 function start(id,lv,o){closeModal();if(scene&&scene.cleanup)scene.cleanup();cw=WORLDS.find(w=>w.id===id);TH=o&&o.adv?advInfo(o.adv).th:null;clv=lv;copt=o;parts=[];for(const k in key)key[k]=false;
- const btnMode=cw.id==='ritmo'||cw.id==='pasteles',hasMv=/[LRUD]/.test(cw.pad);document.querySelectorAll('#pad button').forEach(b=>b.hidden=!cw.pad.includes(b.dataset.k)||(b.dataset.k!=='J'&&!btnMode));$('#pad .joy').hidden=btnMode||!hasMv;$('#pad').dataset.ax=/[UD]/.test(cw.pad)?'2':'1';
+ const btnMode=cw.id==='ritmo'||cw.id==='pasteles',hasMv=/[LRUD]/.test(cw.pad);document.querySelectorAll('#pad button').forEach(b=>b.hidden=!cw.pad.includes(b.dataset.k)||(b.dataset.k!=='J'&&!btnMode));$('#pad .joy').hidden=btnMode||!hasMv||cw.id==='torre';$('#pad').dataset.ax=/[UD]/.test(cw.pad)?'2':'1';
  $('#ptitle').textContent=o&&o.adv?'Aventura '+o.adv+': '+advInfo(o.adv).name:cw.n+(cw.free?'':' · Nivel '+(lv+1));$('#hint').textContent=cw.hint;
  show('play');const t3=cw.three&&R3p&&SC3[id];cv.style.display=t3?'none':'';cv3.style.display=t3?'block':'none';hud3.hidden=!t3;scene=t3?SC3[id](lv,o):SC[id](lv,o);scene.done=false;sfx('click')}
 function end(win,stars){if(!scene||scene.done)return;scene.done=true;sfx(win?'win':'lose');if(win){burst(400,250,'#ffcf26',30);setTimeout(()=>result(win,stars),900)}else{const sc=scene;setTimeout(()=>{if(cur==='play'&&scene===sc){start(cw.id,clv,copt);toast('¡Otra vez! Tú puedes')}},600)}}
@@ -1168,6 +1171,8 @@ SC3.torre=(n,o)=>{const soft=o&&o.soft,RK=soft?'escRec':'torreRec';
  const pl=makeChar(S.char);s.add(pl);let i=0,fall=0,ended=false;grow();const cur_=pos(0).clone();
  const rec=()=>o&&o.adv?0:(S[RK]||0);
  const ui=document.createElement('div');ui.className='bui';ui.innerHTML='<button class="tool" data-stop>Terminar aquí</button>';$('.stage').appendChild(ui);
+ let arr=null,tap=null;if(!soft){arr=document.createElement('div');arr.className='tarr';arr.innerHTML='<span>◀</span><span>▶</span>';$('.stage').appendChild(arr);
+  tap=e=>{const r=cv3.getBoundingClientRect();pressed[(e.clientX-r.left)<r.width/2?'L':'R']=true;const sp_=arr.children[(e.clientX-r.left)<r.width/2?0:1];sp_.classList.add('on');setTimeout(()=>sp_.classList.remove('on'),120)};cv3.addEventListener('pointerdown',tap)}
  const finish=()=>{if(ended)return;ended=true;const h=i,stars_=h>=60?3:h>=30?2:h>=10?1:0,before=plevel();let nuevo=false;
   if(o&&o.adv){S.adv=S.adv||{};S.adv[o.adv]=Math.max(S.adv[o.adv]||0,stars_)}else{if(h>(S[RK]||0)){S[RK]=h;nuevo=h>0}const a=starsOf(cw.id);a[0]=Math.max(a[0],stars_)}save();
   const after=plevel();if(after>before)toast('¡Subiste al nivel '+after+'!');
@@ -1175,7 +1180,7 @@ SC3.torre=(n,o)=>{const soft=o&&o.soft,RK=soft?'escRec':'torreRec';
    mc.onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;if(b.dataset.a==='r')start(cw.id,clv,copt);else{closeModal();goHub()}}},fall?1100:200)};
  ui.onclick=e=>{if(e.target.closest('[data-stop]')){sfx('click');finish()}};
  const hud=()=>H3('Escalón '+i,o&&o.adv?'':'Récord: '+Math.max(rec(),i),i===0?(soft?'Escalera infinita: si pisas mal, bajas uno':'Torre infinita: si pisas mal, te caes'):'');hud();
- return{three:true,s,cam,cleanup(){ui.remove()},update(dt){
+ return{three:true,s,cam,cleanup(){ui.remove();if(arr){arr.remove();cv3.removeEventListener('pointerdown',tap)}},update(dt){
   if(fall>0){fall+=dt;pl.position.y-=dt*(4+fall*10);pl.rotation.z+=dt*5;return}
   if(ended)return;
   if(pressed.L||pressed.R){const want=st[i+1]-st[i],d=pressed.L?-1:1;pl.rotation.y=d*Math.PI/2*.6;
